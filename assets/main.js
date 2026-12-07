@@ -1,0 +1,1186 @@
+/*
+  Draws the hero (a name that resolves out of noise) and the six project artworks.
+  Plain JavaScript on <canvas>, no libraries. Colours come from the CSS variables in style.css.
+  Animations pause when off screen, and stop entirely if the visitor prefers reduced motion.
+*/
+(() => {
+  'use strict';
+
+  const root = document.documentElement;
+  const mqReduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const mqDark = matchMedia('(prefers-color-scheme: dark)');
+  const cssVar = (name) => getComputedStyle(root).getPropertyValue(name).trim();
+  const readPalette = () => ({
+    paper: cssVar('--paper'),
+    plate: cssVar('--plate'),
+    ink: cssVar('--ink'),
+    muted: cssVar('--muted'),
+    c: cssVar('--cyan'),
+    m: cssVar('--magenta'),
+    y: cssVar('--yellow'),
+    blend: cssVar('--blend') || 'multiply'
+  });
+
+  let P = readPalette();
+  const repaints = [];
+  mqDark.addEventListener('change', () => {
+    P = readPalette();
+    repaints.forEach((fn) => fn());
+  });
+
+  const TAU = Math.PI * 2;
+  const FONT_D = '"Syne","Helvetica Neue",Arial,sans-serif';
+  const FONT_T = '"Newsreader",Georgia,serif';
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const easeOut = (t) => 1 - Math.pow(1 - t, 3);
+
+  // Small seeded random generator so every artwork looks the same on every visit
+  function rng(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function circle(ctx, x, y, r) {
+    ctx.beginPath();
+    ctx.arc(x, y, r, 0, TAU);
+  }
+
+  /* ---------------------------------------------------------------
+     Plate runner: sizing, pointer, visibility and the animation loop
+     --------------------------------------------------------------- */
+  function makePlate(canvas, impl) {
+    const ctx = canvas.getContext('2d');
+    const s = {
+      w: 0,
+      h: 0,
+      dpr: 1,
+      time: 0,
+      visible: false,
+      raf: 0,
+      last: 0,
+      state: null,
+      ptr: { x: 0, y: 0, active: false }
+    };
+    let pending = false;
+
+    const paint = () => {
+      if (!s.w) return;
+      ctx.save();
+      ctx.clearRect(0, 0, s.w, s.h);
+      ctx.fillStyle = P.plate;
+      ctx.fillRect(0, 0, s.w, s.h);
+      impl.draw(ctx, s, P);
+      ctx.restore();
+    };
+
+    const repaintOnce = () => {
+      if (pending) return;
+      pending = true;
+      requestAnimationFrame(() => {
+        pending = false;
+        if (impl.update) impl.update(s, 0.016);
+        paint();
+      });
+    };
+
+    const frame = (now) => {
+      s.raf = 0;
+      if (!s.visible) return;
+      const dt = s.last ? Math.min((now - s.last) / 1000, 0.05) : 0.016;
+      s.last = now;
+      s.time += dt;
+      if (impl.update) impl.update(s, dt);
+      paint();
+      s.raf = requestAnimationFrame(frame);
+    };
+
+    const run = () => {
+      if (!s.visible) return;
+      if (mqReduce.matches) {
+        repaintOnce();
+      } else if (!s.raf) {
+        s.last = 0;
+        s.raf = requestAnimationFrame(frame);
+      }
+    };
+
+    const resize = () => {
+      const r = canvas.getBoundingClientRect();
+      if (!r.width) return;
+      s.dpr = Math.min(window.devicePixelRatio || 1, 2);
+      s.w = r.width;
+      s.h = r.height;
+      canvas.width = Math.round(s.w * s.dpr);
+      canvas.height = Math.round(s.h * s.dpr);
+      ctx.setTransform(s.dpr, 0, 0, s.dpr, 0, 0);
+      s.state = impl.setup ? impl.setup(s) : null;
+      paint();
+    };
+
+    if (impl.pointer) {
+      const setPtr = (e) => {
+        const r = canvas.getBoundingClientRect();
+        s.ptr.x = e.clientX - r.left;
+        s.ptr.y = e.clientY - r.top;
+        s.ptr.active = true;
+        if (mqReduce.matches) repaintOnce();
+      };
+      const clear = () => {
+        s.ptr.active = false;
+        if (mqReduce.matches) repaintOnce();
+      };
+      canvas.addEventListener('pointermove', setPtr);
+      canvas.addEventListener('pointerdown', setPtr);
+      canvas.addEventListener('pointerleave', clear);
+      canvas.addEventListener('pointercancel', clear);
+    }
+
+    new IntersectionObserver(
+      ([entry]) => {
+        s.visible = entry.isIntersecting;
+        if (s.visible) {
+          run();
+        } else {
+          cancelAnimationFrame(s.raf);
+          s.raf = 0;
+        }
+      },
+      { rootMargin: '60px' }
+    ).observe(canvas);
+
+    new ResizeObserver(resize).observe(canvas);
+    repaints.push(paint);
+    return { s, paint, kick: run };
+  }
+
+  /* ---------------------------------------------------------------
+     1. Spot the Mask: the real log-loss results, with a halftone area
+     --------------------------------------------------------------- */
+  const LOSS = [0.04, 0.039, 0.036, 0.014];
+  const LOSS_NOTE = [
+    'EfficientNet-B0 baseline',
+    'Fine-tuning and test-time augmentation',
+    'Ensemble with ResNet50',
+    'Weighted ensemble of both models'
+  ];
+
+  function lossGeom(s) {
+    const padX = s.w * 0.1;
+    const top = s.h * 0.26;
+    const bottom = s.h * 0.8;
+    const xs = [];
+    const ys = [];
+    for (let i = 0; i < 4; i++) {
+      xs.push(padX + (i * (s.w - 2 * padX)) / 3);
+      ys.push(bottom - (LOSS[i] / 0.045) * (bottom - top));
+    }
+    return { padX, top, bottom, xs, ys };
+  }
+
+  function curveY(g, x) {
+    for (let i = 0; i < 3; i++) {
+      if (x <= g.xs[i + 1] || i === 2) {
+        const t = clamp((x - g.xs[i]) / (g.xs[i + 1] - g.xs[i]), 0, 1);
+        return lerp(g.ys[i], g.ys[i + 1], t);
+      }
+    }
+    return g.ys[3];
+  }
+
+  function initLoss(canvas) {
+    makePlate(canvas, {
+      pointer: true,
+      setup(s) {
+        const prev = s.state;
+        return { reveal: prev ? prev.reveal : mqReduce.matches ? 1 : 0, hover: -1 };
+      },
+      update(s, dt) {
+        const st = s.state;
+        st.reveal = Math.min(1, st.reveal + dt / 2);
+        if (s.ptr.active) {
+          const g = lossGeom(s);
+          let best = 0;
+          let bestD = Infinity;
+          g.xs.forEach((x, i) => {
+            const d = Math.abs(x - s.ptr.x);
+            if (d < bestD) {
+              bestD = d;
+              best = i;
+            }
+          });
+          st.hover = best;
+        } else {
+          st.hover = -1;
+        }
+      },
+      draw(ctx, s, p) {
+        const g = lossGeom(s);
+        const st = s.state;
+        const rev = easeOut(clamp(st.reveal, 0, 1));
+        const xr = g.xs[0] + (g.xs[3] - g.xs[0]) * rev;
+        const gap = Math.max(8, s.w / 46);
+
+        // Halftone dots fill the area under the curve and fade out with depth
+        ctx.fillStyle = p.c;
+        for (let x = g.xs[0]; x <= xr + 0.01; x += gap) {
+          const cy = curveY(g, x);
+          const depth = g.bottom - cy;
+          for (let y = cy + gap * 0.7; y < g.bottom - gap * 0.35; y += gap) {
+            const r = gap * 0.47 * Math.pow(1 - (y - cy) / depth, 0.85);
+            if (r < 0.6) continue;
+            circle(ctx, x, y, r);
+            ctx.fill();
+          }
+        }
+
+        ctx.strokeStyle = p.ink;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(g.padX - gap, g.bottom);
+        ctx.lineTo(s.w - g.padX + gap, g.bottom);
+        ctx.stroke();
+
+        // The curve itself
+        ctx.lineWidth = Math.max(3, s.w / 190);
+        ctx.lineJoin = 'round';
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(g.xs[0], g.ys[0]);
+        for (let i = 0; i < 3; i++) {
+          if (xr >= g.xs[i + 1]) {
+            ctx.lineTo(g.xs[i + 1], g.ys[i + 1]);
+          } else {
+            if (xr > g.xs[i]) ctx.lineTo(xr, curveY(g, xr));
+            break;
+          }
+        }
+        ctx.stroke();
+
+        // Version labels
+        const fs = Math.max(12, s.w / 46);
+        ctx.font = `600 ${fs}px ${FONT_D}`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = p.ink;
+        for (let i = 0; i < 4; i++) ctx.fillText(`v0.${i + 1}`, g.xs[i], g.bottom + fs * 1.8);
+
+        // Hover guide
+        if (st.hover >= 0) {
+          ctx.save();
+          ctx.setLineDash([3, 5]);
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(g.xs[st.hover], g.ys[st.hover]);
+          ctx.lineTo(g.xs[st.hover], g.bottom);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Points
+        const pr = Math.max(6, s.w / 100);
+        for (let i = 0; i < 4; i++) {
+          if (g.xs[i] > xr + 1) continue;
+          const x = g.xs[i];
+          const y = g.ys[i];
+          if (i === 3) {
+            // Final point: a yellow ink layer slightly out of register behind the magenta
+            ctx.fillStyle = p.y;
+            circle(ctx, x + pr * 0.45, y + pr * 0.4, pr * 1.9);
+            ctx.fill();
+            ctx.fillStyle = p.m;
+            circle(ctx, x - pr * 0.15, y, pr * 1.9);
+            ctx.fill();
+            ctx.lineWidth = 3;
+            circle(ctx, x, y, pr * 1.9);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = p.plate;
+            ctx.lineWidth = 3;
+            circle(ctx, x, y, pr);
+            ctx.fill();
+            ctx.stroke();
+          }
+          if (st.hover === i) {
+            ctx.lineWidth = 1.5;
+            circle(ctx, x, y, pr * 3);
+            ctx.stroke();
+          }
+        }
+
+        // Readout of the selected version (the final score by default)
+        if (rev > 0.97 || st.hover >= 0) {
+          const k = st.hover >= 0 ? st.hover : 3;
+          const big = clamp(s.w * 0.1, 36, 84);
+          ctx.textAlign = 'left';
+          ctx.fillStyle = p.ink;
+          ctx.font = `800 ${big}px ${FONT_D}`;
+          ctx.fillText(LOSS[k].toFixed(3), g.padX - gap * 0.5, big + s.h * 0.035);
+          ctx.fillStyle = p.muted;
+          ctx.font = `italic 400 ${Math.max(13, s.w / 42)}px ${FONT_T}`;
+          ctx.fillText(`v0.${k + 1}, ${LOSS_NOTE[k]}`, g.padX - gap * 0.5, big + s.h * 0.035 + Math.max(13, s.w / 42) * 1.5);
+        }
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     2. Bundesliga Wrapped: a passing network that builds up on a pitch
+     --------------------------------------------------------------- */
+  const PLAYERS = [
+    [6, 34], [24, 9], [22, 25], [22, 43], [24, 59], [42, 24],
+    [42, 44], [64, 11], [66, 34], [64, 57], [84, 34]
+  ];
+  const LINKS = [
+    [0, 2], [0, 3], [1, 2], [2, 3], [3, 4], [2, 5], [3, 6], [5, 6], [1, 5], [4, 6], [5, 8],
+    [6, 8], [5, 7], [6, 9], [7, 8], [8, 9], [8, 10], [7, 10], [9, 10], [1, 7], [4, 9]
+  ];
+
+  function initPitch(canvas) {
+    const place = (s, i) => {
+      const m = s.w * 0.04;
+      const pw = s.w - 2 * m;
+      const ph = (pw * 68) / 105;
+      const y0 = (s.h - ph) / 2;
+      const t = s.time;
+      const dx = Math.sin(t * 0.7 + i * 1.7) * 0.9;
+      const dy = Math.cos(t * 0.6 + i * 2.3) * 0.9;
+      return [m + ((PLAYERS[i][0] + dx) / 105) * pw, y0 + ((PLAYERS[i][1] + dy) / 68) * ph];
+    };
+
+    makePlate(canvas, {
+      pointer: true,
+      setup(s) {
+        const prev = s.state;
+        return (
+          prev || {
+            counts: LINKS.map(() => 0),
+            node: 0,
+            link: -1,
+            from: 0,
+            t: 0,
+            r: rng(7),
+            hover: -1
+          }
+        );
+      },
+      update(s, dt) {
+        const st = s.state;
+        for (let i = 0; i < st.counts.length; i++) st.counts[i] *= 1 - dt * 0.04;
+
+        // The ball travels along one link at a time
+        if (st.link < 0) {
+          const options = [];
+          LINKS.forEach((l, i) => {
+            if (l[0] === st.node || l[1] === st.node) options.push(i);
+          });
+          st.link = options[Math.floor(st.r() * options.length)];
+          st.from = st.node;
+          st.t = 0;
+        }
+        st.t += dt * 1.1;
+        if (st.t >= 1) {
+          const l = LINKS[st.link];
+          st.counts[st.link] += 1;
+          st.node = l[0] === st.from ? l[1] : l[0];
+          st.link = -1;
+        }
+
+        // Find the player nearest to the pointer
+        st.hover = -1;
+        if (s.ptr.active) {
+          let bestD = Math.pow(Math.max(40, s.w * 0.07), 2);
+          for (let i = 0; i < PLAYERS.length; i++) {
+            const [x, y] = place(s, i);
+            const d = (x - s.ptr.x) ** 2 + (y - s.ptr.y) ** 2;
+            if (d < bestD) {
+              bestD = d;
+              st.hover = i;
+            }
+          }
+        }
+      },
+      draw(ctx, s, p) {
+        const st = s.state;
+        const m = s.w * 0.04;
+        const pw = s.w - 2 * m;
+        const ph = (pw * 68) / 105;
+        const y0 = (s.h - ph) / 2;
+        const X = (mx) => m + (mx / 105) * pw;
+        const Y = (my) => y0 + (my / 68) * ph;
+
+        // Pitch markings
+        ctx.strokeStyle = p.ink;
+        ctx.globalAlpha = 0.35;
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(X(0), Y(0), X(105) - X(0), Y(68) - Y(0));
+        ctx.beginPath();
+        ctx.moveTo(X(52.5), Y(0));
+        ctx.lineTo(X(52.5), Y(68));
+        ctx.stroke();
+        circle(ctx, X(52.5), Y(34), (9.15 / 105) * pw);
+        ctx.stroke();
+        [0, 1].forEach((side) => {
+          const dir = side ? -1 : 1;
+          const x0 = side ? 105 : 0;
+          ctx.strokeRect(X(x0), Y(34 - 20.16), X(x0 + dir * 16.5) - X(x0), Y(34 + 20.16) - Y(34 - 20.16));
+          ctx.strokeRect(X(x0), Y(34 - 9.16), X(x0 + dir * 5.5) - X(x0), Y(34 + 9.16) - Y(34 - 9.16));
+        });
+        ctx.globalAlpha = 1;
+
+        const pos = PLAYERS.map((_, i) => place(s, i));
+        const near = new Set();
+        if (st.hover >= 0) {
+          near.add(st.hover);
+          LINKS.forEach((l) => {
+            if (l[0] === st.hover) near.add(l[1]);
+            if (l[1] === st.hover) near.add(l[0]);
+          });
+        }
+
+        // Passing links get thicker the more the ball has used them
+        ctx.lineCap = 'round';
+        LINKS.forEach((l, i) => {
+          const hot = st.hover >= 0 && (l[0] === st.hover || l[1] === st.hover);
+          ctx.lineWidth = 1.5 + Math.min(st.counts[i], 10) * 0.6;
+          ctx.strokeStyle = hot ? p.m : p.c;
+          ctx.globalAlpha = hot ? 1 : st.hover >= 0 ? 0.15 : 0.7;
+          ctx.beginPath();
+          ctx.moveTo(pos[l[0]][0], pos[l[0]][1]);
+          ctx.lineTo(pos[l[1]][0], pos[l[1]][1]);
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+
+        // Players
+        const r = Math.max(6, s.w / 75);
+        pos.forEach(([x, y], i) => {
+          const dim = st.hover >= 0 && !near.has(i);
+          ctx.globalAlpha = dim ? 0.35 : 1;
+          ctx.fillStyle = p.plate;
+          ctx.strokeStyle = p.ink;
+          ctx.lineWidth = 2.5;
+          circle(ctx, x, y, r);
+          ctx.fill();
+          ctx.stroke();
+          ctx.fillStyle = st.hover === i ? p.m : p.c;
+          circle(ctx, x, y, r * 0.5);
+          ctx.fill();
+        });
+        ctx.globalAlpha = 1;
+
+        // The ball
+        if (st.link >= 0) {
+          const l = LINKS[st.link];
+          const a = pos[st.from];
+          const b = pos[l[0] === st.from ? l[1] : l[0]];
+          const t = easeOut(clamp(st.t, 0, 1));
+          ctx.fillStyle = p.y;
+          ctx.strokeStyle = p.ink;
+          ctx.lineWidth = 2;
+          circle(ctx, lerp(a[0], b[0], t), lerp(a[1], b[1], t), r * 0.75);
+          ctx.fill();
+          ctx.stroke();
+        }
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     3. Dyslexia screening: two groups' scores, with and without mitigation
+     --------------------------------------------------------------- */
+  const biasCtl = { target: 0, plate: null };
+
+  function initBias(canvas) {
+    biasCtl.plate = makePlate(canvas, {
+      setup(s) {
+        return { m: s.state ? s.state.m : biasCtl.target };
+      },
+      update(s, dt) {
+        const k = mqReduce.matches ? 1 : 1 - Math.exp(-dt * 5);
+        s.state.m += (biasCtl.target - s.state.m) * k;
+      },
+      draw(ctx, s, p) {
+        const m = s.state.m;
+        const left = s.w * 0.08;
+        const right = s.w * 0.92;
+        const base = s.h * 0.72;
+        const peak = s.h * 0.4;
+        const sg = 0.11;
+        const muA = 0.64;
+        const muB = lerp(0.34, 0.62, m);
+        const gauss = (u, mu) => Math.exp(-0.5 * Math.pow((u - mu) / sg, 2));
+        const X = (u) => left + u * (right - left);
+
+        const fillArea = (mu, color) => {
+          ctx.beginPath();
+          ctx.moveTo(left, base);
+          for (let i = 0; i <= 120; i++) ctx.lineTo(X(i / 120), base - gauss(i / 120, mu) * peak);
+          ctx.lineTo(right, base);
+          ctx.closePath();
+          ctx.fillStyle = color;
+          ctx.fill();
+        };
+        const outline = (mu) => {
+          ctx.beginPath();
+          for (let i = 0; i <= 120; i++) {
+            const x = X(i / 120);
+            const y = base - gauss(i / 120, mu) * peak;
+            if (i === 0) ctx.moveTo(x, y);
+            else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        };
+
+        ctx.globalCompositeOperation = p.blend;
+        fillArea(muA, p.c);
+        fillArea(muB, p.m);
+        ctx.globalCompositeOperation = 'source-over';
+
+        ctx.strokeStyle = p.ink;
+        ctx.lineWidth = 2;
+        outline(muA);
+        outline(muB);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(left - 8, base);
+        ctx.lineTo(right + 8, base);
+        ctx.stroke();
+
+        // Bracket showing the gap between the groups
+        const gapPx = Math.abs(X(muA) - X(muB));
+        if (gapPx > 16) {
+          const yb = base + s.h * 0.07;
+          const x1 = X(Math.min(muA, muB));
+          const x2 = X(Math.max(muA, muB));
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(x1, yb);
+          ctx.lineTo(x2, yb);
+          ctx.moveTo(x1, yb - 6);
+          ctx.lineTo(x1, yb + 6);
+          ctx.moveTo(x2, yb - 6);
+          ctx.lineTo(x2, yb + 6);
+          ctx.stroke();
+        }
+
+        // Legend and state
+        const fs = Math.max(12, s.w / 46);
+        ctx.font = `600 ${fs}px ${FONT_D}`;
+        ctx.textAlign = 'left';
+        ctx.fillStyle = p.c;
+        circle(ctx, left + fs * 0.4, s.h * 0.1, fs * 0.4);
+        ctx.fill();
+        ctx.fillStyle = p.m;
+        circle(ctx, left + fs * 0.4, s.h * 0.1 + fs * 1.6, fs * 0.4);
+        ctx.fill();
+        ctx.fillStyle = p.ink;
+        ctx.fillText('Ages up to 12', left + fs * 1.3, s.h * 0.1 + fs * 0.35);
+        ctx.fillText('Ages over 12', left + fs * 1.3, s.h * 0.1 + fs * 1.95);
+
+        ctx.textAlign = 'center';
+        ctx.font = `800 ${clamp(s.w * 0.05, 16, 34)}px ${FONT_D}`;
+        ctx.fillText(m < 0.5 ? 'Unmitigated model' : 'Mitigated model', s.w / 2, s.h * 0.93);
+      }
+    });
+
+    const btn = document.querySelector('[data-bias-toggle]');
+    if (btn) {
+      btn.addEventListener('click', () => {
+        const on = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(on));
+        biasCtl.target = on ? 1 : 0;
+        if (biasCtl.plate) biasCtl.plate.kick();
+      });
+    }
+  }
+
+  /* ---------------------------------------------------------------
+     4. RollCall: check-ins arrive one by one
+     --------------------------------------------------------------- */
+  function initRoll(canvas) {
+    const COLS = 16;
+    const ROWS = 10;
+    const seedPattern = (st, fill) => {
+      const r = rng(11);
+      for (let i = 0; i < COLS * ROWS; i++) {
+        st.present[i] = r() < fill;
+        st.flash[i] = 0;
+      }
+    };
+
+    makePlate(canvas, {
+      pointer: true,
+      setup(s) {
+        if (s.state) return s.state;
+        const st = { present: [], flash: [], acc: 0, hold: 0, r: rng(23), hover: -1 };
+        seedPattern(st, mqReduce.matches ? 0.88 : 0.45);
+        return st;
+      },
+      update(s, dt) {
+        const st = s.state;
+        for (let i = 0; i < st.flash.length; i++) st.flash[i] = Math.max(0, st.flash[i] - dt / 0.9);
+        if (!mqReduce.matches) {
+          st.acc += dt;
+          while (st.acc > 0.16) {
+            st.acc -= 0.16;
+            const absent = [];
+            st.present.forEach((v, i) => {
+              if (!v) absent.push(i);
+            });
+            if (absent.length) {
+              const i = absent[Math.floor(st.r() * absent.length)];
+              st.present[i] = true;
+              st.flash[i] = 1;
+            } else {
+              st.hold += 0.16;
+              if (st.hold > 1.6) {
+                st.hold = 0;
+                seedPattern(st, 0.45);
+              }
+            }
+          }
+        }
+        st.hover = -1;
+        if (s.ptr.active) {
+          const cell = Math.min((s.w * 0.84) / COLS, (s.h * 0.84) / ROWS);
+          const ox = (s.w - COLS * cell) / 2;
+          const oy = (s.h - ROWS * cell) / 2;
+          const cx = Math.floor((s.ptr.x - ox) / cell);
+          const cy = Math.floor((s.ptr.y - oy) / cell);
+          if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) st.hover = cy * COLS + cx;
+        }
+      },
+      draw(ctx, s, p) {
+        const st = s.state;
+        const cell = Math.min((s.w * 0.84) / COLS, (s.h * 0.84) / ROWS);
+        const ox = (s.w - COLS * cell) / 2;
+        const oy = (s.h - ROWS * cell) / 2;
+        ctx.lineWidth = 1.5;
+        for (let i = 0; i < COLS * ROWS; i++) {
+          const x = ox + (i % COLS) * cell + cell / 2;
+          const y = oy + Math.floor(i / COLS) * cell + cell / 2;
+          let r = cell * 0.3;
+          if (st.hover === i) r *= 1.35;
+          if (st.present[i]) {
+            ctx.fillStyle = p.c;
+            circle(ctx, x, y, r);
+            ctx.fill();
+            if (st.flash[i] > 0) {
+              ctx.globalAlpha = st.flash[i];
+              ctx.fillStyle = p.m;
+              circle(ctx, x, y, r * (1 + st.flash[i] * 0.7));
+              ctx.fill();
+              ctx.globalAlpha = 1;
+            }
+          } else {
+            ctx.strokeStyle = p.ink;
+            ctx.globalAlpha = st.hover === i ? 0.9 : 0.35;
+            circle(ctx, x, y, r);
+            ctx.stroke();
+            ctx.globalAlpha = 1;
+          }
+        }
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     5. Univisor: your pointer is the question, the nearest passages light up
+     --------------------------------------------------------------- */
+  function initEmbed(canvas) {
+    const CENTERS = [[0.22, 0.3], [0.7, 0.24], [0.45, 0.62], [0.8, 0.68], [0.18, 0.78]];
+
+    makePlate(canvas, {
+      pointer: true,
+      setup(s) {
+        if (s.state) return s.state;
+        const r = rng(5);
+        const pts = [];
+        CENTERS.forEach((c, ci) => {
+          for (let k = 0; k < 26; k++) {
+            const a = r() * TAU;
+            const d = Math.sqrt(-2 * Math.log(1 - r())) * 0.05;
+            pts.push({ fx: c[0] + Math.cos(a) * d, fy: c[1] + Math.sin(a) * d * 1.3, ci });
+          }
+        });
+        return { pts, qx: null, qy: null, near: [] };
+      },
+      update(s, dt) {
+        const st = s.state;
+        const t = s.time;
+        const tx = s.ptr.active ? s.ptr.x : s.w * (0.5 + 0.32 * Math.sin(t * 0.5));
+        const ty = s.ptr.active ? s.ptr.y : s.h * (0.5 + 0.28 * Math.sin(t * 0.37 + 1));
+        if (st.qx === null) {
+          st.qx = tx;
+          st.qy = ty;
+        }
+        const k = mqReduce.matches ? 1 : 1 - Math.exp(-dt * 6);
+        st.qx += (tx - st.qx) * k;
+        st.qy += (ty - st.qy) * k;
+        st.near = st.pts
+          .map((q, i) => ({ i, d: (q.fx * s.w - st.qx) ** 2 + (q.fy * s.h - st.qy) ** 2 }))
+          .sort((a, b) => a.d - b.d)
+          .slice(0, 5)
+          .map((o) => o.i);
+      },
+      draw(ctx, s, p) {
+        const st = s.state;
+        const r0 = Math.max(3.5, s.w / 150);
+        const nearSet = new Set(st.near);
+        const qx = st.qx === null ? s.w / 2 : st.qx;
+        const qy = st.qy === null ? s.h / 2 : st.qy;
+
+        // Lines from the question to its nearest passages
+        ctx.strokeStyle = p.m;
+        ctx.lineWidth = 2;
+        ctx.lineCap = 'round';
+        st.near.forEach((i) => {
+          ctx.beginPath();
+          ctx.moveTo(qx, qy);
+          ctx.lineTo(st.pts[i].fx * s.w, st.pts[i].fy * s.h);
+          ctx.stroke();
+        });
+
+        st.pts.forEach((q, i) => {
+          const x = q.fx * s.w;
+          const y = q.fy * s.h;
+          const hot = nearSet.has(i);
+          const r = hot ? r0 * 1.6 : r0;
+          ctx.globalAlpha = hot ? 1 : 0.55;
+          ctx.lineWidth = hot ? 2.5 : 2;
+          ctx.strokeStyle = p.ink;
+          if (q.ci === 3 || q.ci === 4) {
+            ctx.strokeStyle = q.ci === 3 ? p.c : p.ink;
+            circle(ctx, x, y, r);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = q.ci === 0 ? p.c : q.ci === 1 ? p.y : p.ink;
+            circle(ctx, x, y, r);
+            ctx.fill();
+            if (q.ci === 1) ctx.stroke();
+          }
+        });
+        ctx.globalAlpha = 1;
+
+        // The question
+        const qr = Math.max(11, s.w / 55);
+        ctx.fillStyle = p.y;
+        circle(ctx, qx + qr * 0.3, qy + qr * 0.3, qr);
+        ctx.fill();
+        ctx.strokeStyle = p.m;
+        ctx.lineWidth = 3;
+        circle(ctx, qx, qy, qr);
+        ctx.stroke();
+        ctx.fillStyle = p.m;
+        circle(ctx, qx, qy, qr * 0.3);
+        ctx.fill();
+        const fs = Math.max(13, s.w / 44);
+        ctx.font = `italic 500 ${fs}px ${FONT_T}`;
+        ctx.fillStyle = p.ink;
+        ctx.textAlign = qx > s.w * 0.75 ? 'right' : 'left';
+        ctx.fillText('question', qx + (qx > s.w * 0.75 ? -qr - 6 : qr + 6), qy - qr - 2);
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     6. QR attendance: a code is scanned, then stamped Present
+     --------------------------------------------------------------- */
+  function initQr(canvas) {
+    const N = 25;
+    const buildMatrix = () => {
+      const r = rng(99);
+      const mx = [];
+      for (let y = 0; y < N; y++) {
+        mx.push([]);
+        for (let x = 0; x < N; x++) mx[y].push(r() < 0.48);
+      }
+      [[0, 0], [N - 7, 0], [0, N - 7]].forEach(([ox, oy]) => {
+        for (let dy = -1; dy <= 7; dy++) {
+          for (let dx = -1; dx <= 7; dx++) {
+            const x = ox + dx;
+            const y = oy + dy;
+            if (x < 0 || y < 0 || x >= N || y >= N) continue;
+            const inside = dx >= 0 && dx <= 6 && dy >= 0 && dy <= 6;
+            const ring = dx === 0 || dx === 6 || dy === 0 || dy === 6;
+            const core = dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
+            mx[y][x] = inside && (ring || core);
+          }
+        }
+      });
+      return mx;
+    };
+
+    makePlate(canvas, {
+      setup(s) {
+        if (s.state) return s.state;
+        return { mx: buildMatrix(), p: mqReduce.matches ? 1 : 0, hold: mqReduce.matches ? 1 : 0 };
+      },
+      update(s, dt) {
+        const st = s.state;
+        if (st.p < 1) {
+          st.p = Math.min(1, st.p + dt / 3.2);
+          st.hold = 0;
+        } else {
+          st.hold += dt;
+          if (st.hold > 2.6) {
+            st.p = 0;
+            st.hold = 0;
+          }
+        }
+      },
+      draw(ctx, s, p) {
+        const st = s.state;
+        const cell = (Math.min(s.w, s.h) * 0.74) / N;
+        const ox = (s.w - N * cell) / 2;
+        const oy = (s.h - N * cell) / 2;
+        const scanY = st.p * N;
+        for (let y = 0; y < N; y++) {
+          for (let x = 0; x < N; x++) {
+            if (!st.mx[y][x]) continue;
+            ctx.fillStyle = y + 0.5 < scanY ? p.c : p.ink;
+            ctx.fillRect(ox + x * cell + cell * 0.06, oy + y * cell + cell * 0.06, cell * 0.88, cell * 0.88);
+          }
+        }
+
+        // Scan line
+        if (st.p < 1) {
+          const y = oy + scanY * cell;
+          ctx.fillStyle = p.y;
+          ctx.fillRect(ox - cell, y + 2, N * cell + cell * 2, 4);
+          ctx.fillStyle = p.m;
+          ctx.fillRect(ox - cell, y - 1, N * cell + cell * 2, 3.5);
+        }
+
+        // Stamp
+        if (st.p >= 1) {
+          const k = easeOut(clamp(st.hold / 0.3, 0, 1));
+          const fs = cell * 3.2;
+          ctx.save();
+          ctx.translate(s.w / 2, s.h / 2);
+          ctx.rotate(-0.13);
+          ctx.scale(0.8 + 0.2 * k, 0.8 + 0.2 * k);
+          ctx.globalAlpha = k;
+          ctx.font = `800 ${fs}px ${FONT_D}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          const tw = ctx.measureText('Present').width;
+          const padX = fs * 0.5;
+          const padY = fs * 0.4;
+          ctx.fillStyle = p.plate;
+          ctx.fillRect(-tw / 2 - padX, -fs / 2 - padY, tw + padX * 2, fs + padY * 2);
+          ctx.strokeStyle = p.ink;
+          ctx.lineWidth = Math.max(3, cell * 0.3);
+          ctx.strokeRect(-tw / 2 - padX, -fs / 2 - padY, tw + padX * 2, fs + padY * 2);
+          ctx.fillStyle = p.y;
+          ctx.fillText('Present', fs * 0.05, fs * 0.05);
+          ctx.fillStyle = p.m;
+          ctx.fillText('Present', 0, 0);
+          ctx.restore();
+        }
+      }
+    });
+  }
+
+  /* ---------------------------------------------------------------
+     Hero: thousands of specks settle into the name; the pointer scatters them
+     --------------------------------------------------------------- */
+  function initHero() {
+    const canvas = document.getElementById('hero-canvas');
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    const LINES = ['Nicholaus', 'Ladislaus'];
+    const heroFont = (px) => `800 ${px}px ${FONT_D}`;
+    const ptr = { x: -9999, y: -9999, active: false };
+
+    let W = 0;
+    let H = 0;
+    let N = 0;
+    let size = 2;
+    let px, py, vx, vy, tx, ty, delay;
+    let amb = [];
+    let elapsed = 0;
+    let maxDelay = 1.4;
+    let last = 0;
+    let raf = 0;
+    let visible = true;
+    let idle = 0;
+
+    function build(settled) {
+      const box = canvas.parentElement.getBoundingClientRect();
+      W = Math.floor(box.width);
+      if (W < 50) return false;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      const probe = document.createElement('canvas').getContext('2d');
+      probe.font = heroFont(100);
+      const widest = Math.max(...LINES.map((l) => probe.measureText(l).width));
+      const S = Math.min((W / widest) * 100 * 0.985, 260);
+      const lineH = S * 0.96;
+      H = Math.ceil(lineH * LINES.length + S * 0.3);
+
+      canvas.style.height = `${H}px`;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Sample the pixels of the name; each speck will settle on one of them
+      const off = document.createElement('canvas');
+      off.width = W;
+      off.height = H;
+      const o = off.getContext('2d');
+      o.fillStyle = '#000';
+      o.font = heroFont(S);
+      o.textBaseline = 'alphabetic';
+      LINES.forEach((line, i) => o.fillText(line, 0, S * 0.16 + lineH * (i + 0.82)));
+      const data = o.getImageData(0, 0, W, H).data;
+      const step = S < 90 ? 1 : 2;
+      const pts = [];
+      for (let y = 0; y < H; y += step) {
+        for (let x = 0; x < W; x += step) {
+          if (data[(y * W + x) * 4 + 3] > 140) pts.push(x, y);
+        }
+      }
+      const total = pts.length / 2;
+      if (!total) return false;
+
+      size = Math.max(1.5, S / 72);
+      const cap = W < 640 ? 6500 : 17000;
+      N = Math.min(total, cap, Math.round((total * step * step * 0.72) / (size * size)));
+
+      // Pick N random target pixels
+      const idx = new Uint32Array(total);
+      for (let i = 0; i < total; i++) idx[i] = i;
+      for (let i = 0; i < N; i++) {
+        const j = i + Math.floor(Math.random() * (total - i));
+        const tmp = idx[i];
+        idx[i] = idx[j];
+        idx[j] = tmp;
+      }
+
+      px = new Float32Array(N);
+      py = new Float32Array(N);
+      vx = new Float32Array(N);
+      vy = new Float32Array(N);
+      tx = new Float32Array(N);
+      ty = new Float32Array(N);
+      delay = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        tx[i] = pts[idx[i] * 2];
+        ty[i] = pts[idx[i] * 2 + 1];
+        px[i] = settled ? tx[i] : Math.random() * W;
+        py[i] = settled ? ty[i] : Math.random() * H;
+        delay[i] = Math.random() * 0.8 + (tx[i] / W) * 0.6;
+      }
+      maxDelay = 1.4;
+
+      // A little noise that never settles, so the page keeps a trace of where it started
+      const ambN = W < 640 ? 90 : 260;
+      amb = [];
+      for (let i = 0; i < ambN; i++) {
+        amb.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.5) * 14,
+          k: 1 + Math.floor(Math.random() * 3)
+        });
+      }
+      elapsed = settled ? maxDelay + 4 : 0;
+      return true;
+    }
+
+    function step(dt) {
+      elapsed += dt;
+      const R = W < 640 ? 70 : 110;
+      const R2 = R * R;
+      const act = ptr.active;
+      const damp = Math.exp(-6 * dt);
+      const drift = Math.exp(-2.5 * dt);
+      for (let i = 0; i < N; i++) {
+        if (elapsed < delay[i]) {
+          vx[i] += (Math.random() - 0.5) * 900 * dt;
+          vy[i] += (Math.random() - 0.5) * 900 * dt;
+          vx[i] *= drift;
+          vy[i] *= drift;
+        } else {
+          vx[i] += (tx[i] - px[i]) * 42 * dt;
+          vy[i] += (ty[i] - py[i]) * 42 * dt;
+          vx[i] *= damp;
+          vy[i] *= damp;
+        }
+        if (act) {
+          const dx = px[i] - ptr.x;
+          const dy = py[i] - ptr.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < R2 && d2 > 0.01) {
+            const d = Math.sqrt(d2);
+            const f = 1 - d / R;
+            const a = f * f * 4200 * dt;
+            vx[i] += (dx / d) * a;
+            vy[i] += (dy / d) * a;
+          }
+        }
+        px[i] += vx[i] * dt;
+        py[i] += vy[i] * dt;
+        if (px[i] < 0) { px[i] = 0; vx[i] = Math.abs(vx[i]); }
+        else if (px[i] > W) { px[i] = W; vx[i] = -Math.abs(vx[i]); }
+        if (py[i] < 0) { py[i] = 0; vy[i] = Math.abs(vy[i]); }
+        else if (py[i] > H) { py[i] = H; vy[i] = -Math.abs(vy[i]); }
+      }
+      for (const a of amb) {
+        a.x += a.vx * dt;
+        a.y += a.vy * dt;
+        if (a.x < 0) a.x += W; else if (a.x > W) a.x -= W;
+        if (a.y < 0) a.y += H; else if (a.y > H) a.y -= H;
+        if (act) {
+          const dx = a.x - ptr.x;
+          const dy = a.y - ptr.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < R2 && d2 > 0.01) {
+            const d = Math.sqrt(d2);
+            a.x += (dx / d) * (1 - d / R) * 90 * dt;
+            a.y += (dy / d) * (1 - d / R) * 90 * dt;
+          }
+        }
+      }
+    }
+
+    function draw() {
+      if (!N) return;
+      ctx.clearRect(0, 0, W, H);
+      const colors = [P.ink, P.c, P.m, P.y];
+      const offs = [[0, 0], [-1.1, 0.6], [1.1, -0.6], [0.4, 1.2]];
+      const b = [0, Math.floor(N * 0.58), Math.floor(N * 0.76), Math.floor(N * 0.94), N];
+      const h = size / 2;
+      for (let k = 0; k < 4; k++) {
+        ctx.fillStyle = colors[k];
+        const ox = offs[k][0] - h;
+        const oy = offs[k][1] - h;
+        for (let i = b[k]; i < b[k + 1]; i++) {
+          let jx = 0;
+          let jy = 0;
+          const t = elapsed - delay[i];
+          if (t > 0 && t < 1.5) {
+            const j = (1 - t / 1.5) * 3;
+            jx = (Math.random() - 0.5) * j;
+            jy = (Math.random() - 0.5) * j;
+          }
+          ctx.fillRect(px[i] + ox + jx, py[i] + oy + jy, size, size);
+        }
+      }
+      ctx.globalAlpha = 0.6;
+      for (const a of amb) {
+        ctx.fillStyle = colors[a.k];
+        ctx.fillRect(a.x - h, a.y - h, size, size);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function loop(now) {
+      raf = 0;
+      if (!visible) return;
+      const dt = last ? clamp((now - last) / 1000, 0, 0.033) : 0.016;
+      last = now;
+      step(dt);
+      draw();
+      if (elapsed > maxDelay + 2.5 && !ptr.active) idle += dt;
+      else idle = 0;
+      if (idle < 2) raf = requestAnimationFrame(loop);
+    }
+
+    function wake() {
+      if (mqReduce.matches || raf || !visible || !N) return;
+      last = 0;
+      idle = 0;
+      raf = requestAnimationFrame(loop);
+    }
+
+    const setPtr = (e) => {
+      const r = canvas.getBoundingClientRect();
+      ptr.x = e.clientX - r.left;
+      ptr.y = e.clientY - r.top;
+      ptr.active = true;
+      wake();
+    };
+    const clearPtr = () => {
+      ptr.active = false;
+      wake();
+    };
+    canvas.addEventListener('pointermove', setPtr);
+    canvas.addEventListener('pointerdown', setPtr);
+    canvas.addEventListener('pointerleave', clearPtr);
+    canvas.addEventListener('pointercancel', clearPtr);
+
+    new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      if (visible) wake();
+      else {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    }).observe(canvas);
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        const wasW = W;
+        if (Math.floor(canvas.parentElement.getBoundingClientRect().width) === wasW) return;
+        if (build(true)) {
+          draw();
+          wake();
+        }
+      }, 150);
+    });
+    repaints.push(draw);
+
+    const fontReady = Promise.race([
+      document.fonts.load('800 100px "Syne"'),
+      new Promise((resolve) => setTimeout(resolve, 1800))
+    ]).catch(() => {});
+
+    fontReady.then(() => {
+      if (!build(mqReduce.matches)) {
+        root.classList.add('canvas-failed');
+        return;
+      }
+      draw();
+      wake();
+    });
+  }
+
+  /* --------------------------------------------------------------- */
+  const safely = (fn, ...args) => {
+    try {
+      fn(...args);
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  try {
+    initHero();
+  } catch (err) {
+    console.error(err);
+    root.classList.add('canvas-failed');
+  }
+
+  const plates = {
+    'plate-loss': initLoss,
+    'plate-pitch': initPitch,
+    'plate-bias': initBias,
+    'plate-roll': initRoll,
+    'plate-embed': initEmbed,
+    'plate-qr': initQr
+  };
+  Object.keys(plates).forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) safely(plates[id], el);
+  });
+})();
