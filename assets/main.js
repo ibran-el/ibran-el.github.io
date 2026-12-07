@@ -1,5 +1,5 @@
 /*
-  Draws the hero (a name that resolves out of noise) and the six project artworks.
+  Draws the hero (a name that resolves out of noise) and the five project artworks.
   Plain JavaScript on <canvas>, no libraries. Colours come from the CSS variables in style.css.
   Animations pause when off screen, and stop entirely if the visitor prefers reduced motion.
 */
@@ -600,97 +600,7 @@
   }
 
   /* ---------------------------------------------------------------
-     4. RollCall: check-ins arrive one by one
-     --------------------------------------------------------------- */
-  function initRoll(canvas) {
-    const COLS = 16;
-    const ROWS = 10;
-    const seedPattern = (st, fill) => {
-      const r = rng(11);
-      for (let i = 0; i < COLS * ROWS; i++) {
-        st.present[i] = r() < fill;
-        st.flash[i] = 0;
-      }
-    };
-
-    makePlate(canvas, {
-      pointer: true,
-      setup(s) {
-        if (s.state) return s.state;
-        const st = { present: [], flash: [], acc: 0, hold: 0, r: rng(23), hover: -1 };
-        seedPattern(st, mqReduce.matches ? 0.88 : 0.45);
-        return st;
-      },
-      update(s, dt) {
-        const st = s.state;
-        for (let i = 0; i < st.flash.length; i++) st.flash[i] = Math.max(0, st.flash[i] - dt / 0.9);
-        if (!mqReduce.matches) {
-          st.acc += dt;
-          while (st.acc > 0.16) {
-            st.acc -= 0.16;
-            const absent = [];
-            st.present.forEach((v, i) => {
-              if (!v) absent.push(i);
-            });
-            if (absent.length) {
-              const i = absent[Math.floor(st.r() * absent.length)];
-              st.present[i] = true;
-              st.flash[i] = 1;
-            } else {
-              st.hold += 0.16;
-              if (st.hold > 1.6) {
-                st.hold = 0;
-                seedPattern(st, 0.45);
-              }
-            }
-          }
-        }
-        st.hover = -1;
-        if (s.ptr.active) {
-          const cell = Math.min((s.w * 0.84) / COLS, (s.h * 0.84) / ROWS);
-          const ox = (s.w - COLS * cell) / 2;
-          const oy = (s.h - ROWS * cell) / 2;
-          const cx = Math.floor((s.ptr.x - ox) / cell);
-          const cy = Math.floor((s.ptr.y - oy) / cell);
-          if (cx >= 0 && cx < COLS && cy >= 0 && cy < ROWS) st.hover = cy * COLS + cx;
-        }
-      },
-      draw(ctx, s, p) {
-        const st = s.state;
-        const cell = Math.min((s.w * 0.84) / COLS, (s.h * 0.84) / ROWS);
-        const ox = (s.w - COLS * cell) / 2;
-        const oy = (s.h - ROWS * cell) / 2;
-        ctx.lineWidth = 1.5;
-        for (let i = 0; i < COLS * ROWS; i++) {
-          const x = ox + (i % COLS) * cell + cell / 2;
-          const y = oy + Math.floor(i / COLS) * cell + cell / 2;
-          let r = cell * 0.3;
-          if (st.hover === i) r *= 1.35;
-          if (st.present[i]) {
-            ctx.fillStyle = p.c;
-            circle(ctx, x, y, r);
-            ctx.fill();
-            if (st.flash[i] > 0) {
-              ctx.globalAlpha = st.flash[i];
-              ctx.fillStyle = p.m;
-              circle(ctx, x, y, r * (1 + st.flash[i] * 0.7));
-              ctx.fill();
-              ctx.globalAlpha = 1;
-            }
-          } else {
-            ctx.strokeStyle = p.ink;
-            ctx.globalAlpha = st.hover === i ? 0.9 : 0.35;
-            circle(ctx, x, y, r);
-            ctx.stroke();
-            ctx.globalAlpha = 1;
-          }
-        }
-      }
-    });
-  }
-
-  /* ---------------------------------------------------------------
-     5. Univisor: your pointer is the question, the nearest passages light up
+     4. Univisor: your pointer is the question, the nearest passages light up
      --------------------------------------------------------------- */
   function initEmbed(canvas) {
     const CENTERS = [[0.22, 0.3], [0.7, 0.24], [0.45, 0.62], [0.8, 0.68], [0.18, 0.78]];
@@ -789,7 +699,7 @@
   }
 
   /* ---------------------------------------------------------------
-     6. QR attendance: a code is scanned, then stamped Present
+     5. QR attendance: a code is scanned, then stamped Present
      --------------------------------------------------------------- */
   function initQr(canvas) {
     const N = 25;
@@ -1175,7 +1085,6 @@
     'plate-loss': initLoss,
     'plate-pitch': initPitch,
     'plate-bias': initBias,
-    'plate-roll': initRoll,
     'plate-embed': initEmbed,
     'plate-qr': initQr
   };

@@ -159,7 +159,8 @@ button:focus-visible {
 
 .top nav {
   display: flex;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
   font-weight: 600;
   font-size: 0.9375rem;
 }
@@ -257,6 +258,14 @@ button:focus-visible {
   letter-spacing: -0.005em;
 }
 
+.intro p + p {
+  margin-top: 1.5rem;
+  color: var(--muted);
+  font-size: clamp(1.125rem, 1.6vw, 1.3125rem);
+  line-height: 1.55;
+  letter-spacing: 0;
+}
+
 /* Headings */
 h2 {
   margin: 0 0 1rem;
@@ -346,6 +355,10 @@ h3 {
   font: 700 1rem var(--display);
 }
 
+.links a + a {
+  margin-left: 1.25rem;
+}
+
 .toggle {
   padding: 0.65rem 1.1rem;
   border: 2px solid var(--ink);
@@ -366,16 +379,28 @@ h3 {
 }
 
 /* Tools: set as typography */
-.tools {
+.research,
+.background {
   padding-block: clamp(3rem, 8vw, 6rem);
   border-top: 1px solid var(--rule);
 }
 
-.toolset {
-  margin: clamp(1.5rem, 4vw, 2.5rem) 0 0;
+/* Sub-headings inside a section */
+.sub {
+  margin: clamp(2.5rem, 6vw, 4rem) 0 0;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
 }
 
-.toolset div {
+.background .sub:first-of-type {
+  margin-top: clamp(1.5rem, 4vw, 2.5rem);
+}
+
+/* Ledger: a date or label on the left, the plain facts on the right */
+.ledger {
+  margin: 1rem 0 0;
+}
+
+.ledger > div {
   display: grid;
   grid-template-columns: minmax(0, 14rem) minmax(0, 1fr);
   gap: 0.5rem 2rem;
@@ -383,16 +408,38 @@ h3 {
   border-top: 1px solid var(--rule);
 }
 
-.toolset dt {
+.ledger dt {
   color: var(--muted);
   font: 700 1rem/1.6 var(--display);
 }
 
-.toolset dd {
+.ledger dt span {
+  display: block;
+}
+
+.ledger dd {
   margin: 0;
-  max-width: 30em;
-  font-size: clamp(1.375rem, 2.6vw, 2rem);
-  line-height: 1.25;
+  max-width: 38em;
+  font-size: 1.1875rem;
+  line-height: 1.55;
+}
+
+.ledger dd p {
+  margin: 0 0 0.6rem;
+}
+
+.ledger dd p:last-child {
+  margin-bottom: 0;
+}
+
+.ledger .title {
+  font: 700 clamp(1.25rem, 2.2vw, 1.5rem) / 1.25 var(--display);
+  letter-spacing: -0.01em;
+}
+
+.ledger .by {
+  color: var(--muted);
+  font-style: italic;
 }
 
 /* Contact */
@@ -446,7 +493,14 @@ h3 {
     grid-row: 2;
   }
 
-  .toolset div {
+  .ledger > div {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Very narrow phones: "Background" is one long word in a wide face */
+@media (max-width: 360px) {
+  h2 {
+    font-size: 1.9rem;
   }
 }

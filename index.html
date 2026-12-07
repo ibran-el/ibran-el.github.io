@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nicholaus Ladislaus | Machine learning and AI projects</title>
-  <meta name="description" content="Nicholaus Ladislaus builds computer vision models, language-model assistants and the web apps around them. Six projects, each shown as an interactive artwork.">
+  <title>Nicholaus Ladislaus</title>
+  <meta name="description" content="Nicholaus Ladislaus is doing an MSc in Engineering AI at Carnegie Mellon University Africa. Projects, papers and contact details.">
   <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#0b0c14" media="(prefers-color-scheme: dark)">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Nicholaus Ladislaus | Machine learning and AI projects">
-  <meta property="og:description" content="Computer vision models, language-model assistants and the web apps around them.">
+  <meta property="og:title" content="Nicholaus Ladislaus">
+  <meta property="og:description" content="MSc student in Engineering AI at Carnegie Mellon University Africa. Projects, papers and contact details.">
   <meta property="og:url" content="https://ibran-el.github.io/">
   <link rel="canonical" href="https://ibran-el.github.io/">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -25,8 +25,9 @@
     <div class="wrap top-inner">
       <a class="mark" href="#top">Nicholaus Ladislaus</a>
       <nav aria-label="Main">
-        <a href="#work">Work</a>
-        <a href="#tools">Tools</a>
+        <a href="#work">Projects</a>
+        <a href="#research">Research</a>
+        <a href="#background">Background</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
@@ -38,23 +39,24 @@
         <h1 class="hero-title"><span>Nicholaus</span> <span>Ladislaus</span></h1>
         <canvas id="hero-canvas" aria-hidden="true"></canvas>
         <div class="hero-foot">
-          <p class="tagline">Machine learning and AI, from competition models to deployed apps.</p>
-          <p class="note">Move through the noise.</p>
+          <p class="tagline">MSc student, Engineering AI, Carnegie Mellon University Africa.</p>
+          <p class="note">Move your pointer over the name.</p>
         </div>
       </div>
     </section>
 
     <section class="intro">
       <div class="wrap">
-        <!-- EDIT: this intro is a first draft written from your GitHub projects. Rewrite it in your own words once your CV is added. -->
-        <p>I build computer vision models, language-model assistants and the web apps that put them in front of people. Several of my projects start from a real problem in East Africa, such as navigating university admissions in Tanzania or supporting screening in low-resource settings.</p>
+        <!-- EDIT: this intro is a draft written from the CV. Replace it with your own words. -->
+        <p>I'm doing an MSc in Engineering AI at Carnegie Mellon University Africa. Before that I studied computer science in Arusha and taught programming and electronics for a couple of years.</p>
+        <p>My papers so far are about heart murmur detection, speech recognition for African languages, and a microgrid for an electric motorbike battery swap station. The projects below are the ones with public code.</p>
       </div>
     </section>
 
     <section class="work" id="work" aria-labelledby="work-title">
       <div class="wrap">
-        <h2 id="work-title">Work</h2>
-        <p class="work-note">Six projects, each drawn as an artwork. Only the Spot the Mask chart shows real results. The other five are generative illustrations of how each project works.</p>
+        <h2 id="work-title">Projects</h2>
+        <p class="work-note">These five have public code. The drawings next to them are mine, not screenshots, and only the Spot the Mask chart uses real numbers. The rest just show roughly what each project does.</p>
 
         <article class="plate">
           <div class="plate-art">
@@ -63,7 +65,7 @@
           <div class="plate-label">
             <p class="year">2026</p>
             <h3>Spot the Mask</h3>
-            <p>A binary image classifier that detects whether a person is wearing a face mask, built for the CMU-Africa Data Science Club competition on Zindi. A weighted ensemble of EfficientNet-B0 and ResNet50 with test-time augmentation lowered the log loss from 0.040 to 0.014.</p>
+            <p>A classifier that tells whether a person in a photo is wearing a face mask. It was a Zindi competition run by the CMU-Africa Data Science Club, and I came second. An EfficientNet-B0 scored 0.040 log loss. Fine-tuning and test-time augmentation got it to 0.039, an ensemble with a ResNet50 to 0.036, and weighting the two models 0.3 and 0.7 to 0.014.</p>
             <p class="medium">PyTorch, torchvision, scikit-learn</p>
             <p class="note">Move along the curve to read each version.</p>
             <p class="links"><a href="https://github.com/ibran-el/spot-the-mask">Source code</a></p>
@@ -77,40 +79,12 @@
           <div class="plate-label">
             <p class="year">2026</p>
             <h3>Bundesliga Wrapped</h3>
-            <p>A personalised season recap for Bundesliga fans, built for the AWS Sports AI Innovation Hackathon at CMU-Africa. Fans pick a club to get a Wrapped-style recap, then switch to Manager Mode for tactical analysis generated with Amazon Bedrock.</p>
-            <p class="medium">React, Vite, AWS Amplify, API Gateway, Lambda, Amazon Bedrock</p>
+            <p>A web app that gives a Bundesliga fan a recap of their season and lets them play manager. I built it for challenge 1 of the AWS Sports AI Innovation Hackathon at CMU-Africa. The recap comes from 26,242 fan engagement records, with Amazon Bedrock writing the text. A second page ranks 34 Bayern players from match data. In Manager Mode you swap one player for another and get a rating with a short explanation.</p>
+            <p class="medium">React, Vite, AWS Amplify, API Gateway, Lambda (Python), S3, Amazon Bedrock</p>
             <p class="note">Move over a player to follow their passing links.</p>
-            <!-- EDIT: add the live demo link here if the Amplify app is still online:
+            <!-- EDIT: add the live demo link here once you have checked the Amplify app still loads:
                  <a href="https://main.dfyp9mw2b5bs6.amplifyapp.com/">Live app</a> -->
             <p class="links"><a href="https://github.com/ibran-el/aws_bundesliga_wrap">Source code</a></p>
-          </div>
-        </article>
-
-        <article class="plate">
-          <div class="plate-art">
-            <canvas id="plate-bias" role="img" aria-label="Illustration of two score distributions, one for children up to 12 and one for children over 12. With bias mitigation applied, the second distribution moves closer to the first."></canvas>
-          </div>
-          <div class="plate-label">
-            <p class="year">2025</p>
-            <h3>Hybrid AI Dyslexia Screening Assistant</h3>
-            <p>A workshop project for DevFest Arusha 2025. Two Random Forest models, one of them bias-mitigated, score assessment results. A trust check flags low-confidence cases, and Gemini explains the output in plain language. Built on synthetic data as a teaching demo.</p>
-            <p class="medium">scikit-learn, Streamlit, Gemini API</p>
-            <p class="note">The button moves the second group's scores closer to the first.</p>
-            <p><button class="toggle" type="button" aria-pressed="false" data-bias-toggle>Apply bias mitigation</button></p>
-            <p class="links"><a href="https://github.com/ibran-el/gdg">Source code</a></p>
-          </div>
-        </article>
-
-        <article class="plate">
-          <div class="plate-art">
-            <canvas id="plate-roll" role="img" aria-label="Illustration of a grid of dots filling in one by one as students check in."></canvas>
-          </div>
-          <div class="plate-label">
-            <p class="year">2025</p>
-            <h3>RollCall System</h3>
-            <p>An early prototype of an attendance API: a student ID is checked against MongoDB and each check-in is stored with a timestamp.</p>
-            <p class="medium">Next.js, React, MongoDB</p>
-            <p class="links"><a href="https://github.com/ibran-el/rcsys">Source code</a></p>
           </div>
         </article>
 
@@ -121,10 +95,10 @@
           <div class="plate-label">
             <p class="year">2024</p>
             <h3>Univisor</h3>
-            <p>A Telegram chatbot that answers university admission questions for students in Tanzania, using official NTA and TCU guidebooks. It uses retrieval-augmented generation with chat memory, so follow-up questions make sense.</p>
-            <p class="medium">Python, LangChain, Groq (Llama 3), Eden AI, Google Sheets</p>
-            <p class="note">Move your pointer: it becomes the question, and the five closest passages light up.</p>
-            <p class="links"><a href="https://github.com/ibran-el/univisor">Source code</a></p>
+            <p>A Telegram bot that answers questions about university admission in Tanzania. It reads the TCU and NACTVET admission guidebooks and one from UDSM, finds the passages that match a question, and Llama 3 answers from them. It remembers the conversation, so follow-up questions work, and it logs chats to a Google Sheet. I presented it at Westerwelle Startup Haus.</p>
+            <p class="medium">Python, LangChain, Groq (Llama 3), Eden AI embeddings, Google Sheets, Telegram</p>
+            <p class="note">It builds its search index in memory at startup, so every restart reads the PDFs again. Move your pointer over the drawing and it becomes the question, with the five closest passages lit up.</p>
+            <p class="links"><a href="https://github.com/ibran-el/univisor">Source code</a> <a href="https://github.com/ibran-el/univiz">Earlier web version</a></p>
           </div>
         </article>
 
@@ -135,32 +109,181 @@
           <div class="plate-label">
             <p class="year">2024</p>
             <h3>QR Code Attendance</h3>
-            <p>A browser-based roll call: scan a student's QR code to mark them present for a course, view records by date and export them as a PDF.</p>
-            <p class="medium">Flask, SQLite, html5-qrcode</p>
+            <p>A roll call app for a class. You register students, scan a student's QR code in the browser to mark them present, and look up records by date. Records export as a PDF. I wrote it to replace paper attendance sheets.</p>
+            <p class="medium">Python, Flask, SQLite, html5-qrcode, pdfkit</p>
+            <p class="note">The server name is hard-coded to the host I deployed it on, so running it anywhere else means changing that.</p>
             <p class="links"><a href="https://github.com/ibran-el/aaas_qr">Source code</a></p>
           </div>
         </article>
+
+        <article class="plate">
+          <div class="plate-art">
+            <canvas id="plate-bias" role="img" aria-label="Illustration of two score distributions, one for children up to 12 and one for children over 12. With bias mitigation applied, the second distribution moves closer to the first."></canvas>
+          </div>
+          <div class="plate-label">
+            <p class="year">2025</p>
+            <h3>Hybrid AI Dyslexia Screening Assistant</h3>
+            <p>A workshop project I built for DevFest Arusha 2025. Two random forest models score the assessment results, and one of them has bias mitigation applied. A trust check flags low-confidence cases, and Gemini explains the result in plain language. The data is synthetic, so this is a teaching demo, not a screening tool.</p>
+            <p class="medium">scikit-learn, Streamlit, Gemini API</p>
+            <p class="note">The button moves the second group's scores closer to the first.</p>
+            <p><button class="toggle" type="button" aria-pressed="false" data-bias-toggle>Apply bias mitigation</button></p>
+            <p class="links"><a href="https://github.com/ibran-el/gdg">Source code</a></p>
+          </div>
+        </article>
+
+        <h3 class="sub" id="also-title">Also built, code not public</h3>
+        <dl class="ledger" aria-labelledby="also-title">
+          <div>
+            <dt>2025</dt>
+            <dd>
+              <p class="title">MangoMeter</p>
+              <p>A real-time energy audit system with ESP32 sensors, WebSockets and a web dashboard. I co-developed it and we deployed it at real community sites. After I handed it over, my co-creator grew it to 3 active sites.</p>
+            </dd>
+          </div>
+          <div>
+            <dt>2024 to 2025</dt>
+            <dd>
+              <p class="title">Computer Vision Class Monitor</p>
+              <p>Tracks how engaged students are in a live classroom, using pose estimation with OpenCV and YOLOv8. I ran the pipeline from annotating in CVAT to fine-tuning.</p>
+            </dd>
+          </div>
+          <div>
+            <dt>2025</dt>
+            <dd>
+              <p class="title">Code-switching in African social media</p>
+              <p>A study by four of us of 140,000+ multilingual tweets from the AfriSenti benchmark. I did the Swahili analysis in Pandas and Seaborn. We found code-switching that follows the topic, and an association with negative sentiment.</p>
+            </dd>
+          </div>
+          <div>
+            <dt>2026, in progress</dt>
+            <dd>
+              <p class="title">Cross-city transfer in land surface temperature reconstruction</p>
+              <p>Using ECOSTRESS and Landsat data to ask whether a model fails in a new city because the features shift, or because it leans on spatial priors. I'm checking with SHAP, permutation importance and spatial-context ablations.</p>
+            </dd>
+          </div>
+        </dl>
       </div>
     </section>
 
-    <section class="tools" id="tools" aria-labelledby="tools-title">
+    <section class="research" id="research" aria-labelledby="research-title">
       <div class="wrap">
-        <h2 id="tools-title">Tools I use</h2>
-        <dl class="toolset">
-          <div><dt>Machine learning</dt><dd>PyTorch, torchvision, scikit-learn, transfer learning, ensembles and test-time augmentation</dd></div>
-          <div><dt>Language models</dt><dd>LangChain, FAISS, retrieval-augmented generation, Gemini, Groq, Amazon Bedrock</dd></div>
-          <div><dt>Web and data</dt><dd>Python (Flask), Next.js, React, Node.js, Streamlit, MongoDB, SQLite</dd></div>
-          <div><dt>Cloud and workflow</dt><dd>AWS Lambda, API Gateway, Amplify and S3, Render, Git and GitHub, Jupyter and Colab</dd></div>
+        <h2 id="research-title">Research</h2>
+        <dl class="ledger">
+          <div>
+            <dt><span>2026</span><span>arXiv:2609.37161</span></dt>
+            <dd>
+              <p class="title"><a href="https://arxiv.org/abs/2609.37161">The Vote Hides the Failure: Aggregation Choice and Noise Robustness in Heart Murmur Detection</a></p>
+              <p class="by">Nicholaus Dismas Ladislaus, Olatunji Damilare Emmanuel, Samuel Chol Buol. First author. Accepted at a NeurIPS workshop (non-archival).</p>
+              <p>I re-implemented two published heart murmur detectors, one CNN and one BiLSTM, and tested them with added noise on the CirCor DigiScope data (942 patients). Which one comes out ahead depends on how the predictions are aggregated and which metric you read.</p>
+            </dd>
+          </div>
+          <div>
+            <dt><span>2026</span><span>arXiv:2606.02375</span></dt>
+            <dd>
+              <p class="title"><a href="https://arxiv.org/abs/2606.02375">WaxalNet: Benchmarking and Adapting Speech Recognition for Spontaneous Speech in 19 African Languages</a></p>
+              <p class="by">One of 31 authors.</p>
+              <p>A group study of how well existing speech recognition models handle spontaneous speech in 19 African languages, before and after fine-tuning. Fine-tuning cut the error rates sharply.</p>
+            </dd>
+          </div>
+          <div>
+            <dt><span>2026</span><span>APPEEC</span></dt>
+            <dd>
+              <p class="title">Technical Simulation of a Solar-Diesel-LFP Microgrid for an E-Moto Battery Swap Station: Classical Dispatch and Inventory-Aware Charging Control</p>
+              <p class="by">2026 IEEE PES 18th Asia-Pacific Power and Energy Engineering Conference. Second author.</p>
+              <p>A simulation of a solar, diesel and battery microgrid that supplies a battery swap station for electric motorbikes. It covers a classical dispatch rule and a charging controller that keeps track of battery inventory.</p>
+            </dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="background" id="background" aria-labelledby="background-title">
+      <div class="wrap">
+        <h2 id="background-title">Background</h2>
+
+        <h3 class="sub" id="edu-title">Education</h3>
+        <dl class="ledger" aria-labelledby="edu-title">
+          <div>
+            <dt>Aug 2025 to Dec 2026</dt>
+            <dd>
+              <p class="title">MSc Engineering Artificial Intelligence</p>
+              <p>Carnegie Mellon University Africa. Commencement is in May 2027.</p>
+            </dd>
+          </div>
+          <div>
+            <dt>2020 to 2023</dt>
+            <dd>
+              <p class="title">BSc Computer Science</p>
+              <p>Arusha Technical College.</p>
+            </dd>
+          </div>
+        </dl>
+
+        <h3 class="sub" id="exp-title">Research and teaching</h3>
+        <dl class="ledger" aria-labelledby="exp-title">
+          <div>
+            <dt>2026</dt>
+            <dd>
+              <p class="title">Data and Model Analyst, researcher</p>
+              <p>Carnegie Mellon University. Did the murmur detection study above, with mentoring from research associates. Helped collect heart sound, ECG and echocardiography recordings for a dataset of 40+ patient recordings, and enforced the registration protocol and completeness checks across the three kinds of recording. Summarised the literature on heart sound classification into a research poster.</p>
+            </dd>
+          </div>
+          <div>
+            <dt>2026</dt>
+            <dd>
+              <p class="title">Graduate Teaching Assistant, Agentic AI Foundations and Applications</p>
+              <p>CMU-Africa. Ran coding labs, gave one-on-one help, and co-coached capstone projects for six teams together with another TA.</p>
+            </dd>
+          </div>
+          <div>
+            <dt>2023 to 2025</dt>
+            <dd>
+              <p class="title">Technical Projects Lead, Computer Science and STEM Instructor</p>
+              <p>Africacademy Arusha Science. Co-designed a project-based curriculum with a Fulbright specialist from the University of Cincinnati, covering AI, 3D modelling and embedded systems. Advised the student team that took first place in Technology and Computer Science at Young Scientist Tanzania 2025 with an AI diagnostic tool for rural healthcare. Taught 50+ students the Fusion 360 to 3D print workflow, and the average hardware project finished 40% faster according to our project records. Taught ESP32 and Arduino programming to 25+ students and coordinated 20 instructors.</p>
+            </dd>
+          </div>
+          <div>
+            <dt>2023</dt>
+            <dd>
+              <p class="title">Instructor, Arusha Institute of Technology</p>
+              <p>Wrote a course from scratch covering MS Office, internet literacy, programming basics and graphic design, and taught it to 50+ students over seven months.</p>
+            </dd>
+          </div>
+          <div>
+            <dt>2023</dt>
+            <dd>
+              <p class="title">Instructor, White Dove College</p>
+              <p>Wrote and taught a computer literacy and programming course for a newly opened institution. Up to 40 students over two months.</p>
+            </dd>
+          </div>
+        </dl>
+
+        <h3 class="sub" id="other-title">Other</h3>
+        <dl class="ledger" aria-labelledby="other-title">
+          <div><dt>Competitions</dt><dd><p>2nd place, Spot the Mask Challenge (CMU edition). Top 10, AI4EAC Climate and Health Risk Prediction.</p></dd></div>
+          <div><dt>Talks</dt><dd><p>Google Developer Group Arusha, Build with AI, 2024 and 2025.</p></dd></div>
+          <div><dt>Programs</dt><dd><p>Westerwelle Startup Haus Digitalent 2.0, Software Development Track. Graduated 2024 to 2025.</p></dd></div>
+          <div><dt>Memberships</dt><dd><p>IEEE CMU-Africa Chapter, CMU-Africa Research Club, AWS CMU Club, CMU-Africa Data Science Club.</p></dd></div>
+          <div><dt>Interested in</dt><dd><p>Computer vision, AI for healthcare, biology, robotics and Earth observation.</p></dd></div>
+        </dl>
+
+        <h3 class="sub" id="tools-title">Tools</h3>
+        <dl class="ledger" aria-labelledby="tools-title">
+          <div><dt>AI and data</dt><dd><p>PyTorch, scikit-learn, LangChain, FAISS, NumPy, pandas, computer vision</p></dd></div>
+          <div><dt>Software</dt><dd><p>Python, PHP, Java, JavaScript, SQL (PostgreSQL, MySQL), Django, Flask, React, MongoDB, Git, Docker</p></dd></div>
+          <div><dt>Cloud</dt><dd><p>AWS Lambda, API Gateway, Amplify, S3 and Bedrock. Render.</p></dd></div>
+          <div><dt>Hardware and design</dt><dd><p>Fusion 360, Blender, 3D printing, Arduino, Raspberry Pi, ESP32</p></dd></div>
         </dl>
       </div>
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap">
-        <h2 id="contact-title">Get in touch</h2>
-        <!-- EDIT: add an email address or a link to your CV here when you are ready to share them. -->
-        <p>The quickest way to reach me is LinkedIn. My code and project history are on GitHub.</p>
+        <h2 id="contact-title">Contact</h2>
+        <!-- EDIT: the full CV has phone numbers in it, so it is not linked here. Add a link to a copy without them if you want one. -->
+        <p>Email is the best way to reach me: niladislaus@gmail.com. I'm also on LinkedIn and GitHub.</p>
         <p class="big-links">
+          <a href="mailto:niladislaus@gmail.com">Email</a>
           <a href="https://www.linkedin.com/in/niladislaus">LinkedIn</a>
           <a href="https://github.com/ibran-el">GitHub</a>
         </p>
