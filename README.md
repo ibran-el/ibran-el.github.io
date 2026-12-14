@@ -52,7 +52,6 @@ Push to `main`. In the repository, open **Settings → Pages**, choose **Deploy 
 ## To review before sharing widely
 
 - The intro is a draft written from my CV. Rewrite it in my own words.
-- Add the live link for Bundesliga Wrapped once I have checked the Amplify app still loads (there is a comment where it goes).
 - The CV has phone numbers in it, so it is not linked. Add a copy without them if I want one on the site.
 - The WaxalNet paper is listed under its current arXiv title. The CV still has an older title for it.
 - MangoMeter, the class monitor, the code-switching study and the land surface temperature work have no public code, so they sit in a separate list. Move one up into Projects once its repo is public and cleaned.
