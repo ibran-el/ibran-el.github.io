@@ -1211,179 +1211,397 @@
 
 
   /* ---------------------------------------------------------------
-     Backdrop: three ink screens (cyan, magenta, yellow) at the angles
-     used in halftone printing. The dots swell with a slow drifting
-     field, bulge away from the pointer and ripple when you click or tap.
-     Dots are pre-drawn at 16 sizes and stamped, which is far cheaper
-     than drawing thousands of circles every frame.
+     Backdrop: overprinted ink ribbons and a few clear soap bubbles.
+     The ribbons are drawn on a small canvas that the browser stretches
+     to fit, so they come out soft and cost almost nothing. The bubbles
+     are drawn crisp on a second canvas on top. Everything stays close to
+     the paper colour, and the text sits on frosted glass (.glass in
+     style.css), so the background never competes with the words.
+     The ribbons bend towards the pointer, the bubbles drift away from it,
+     and a click pops a bubble or blows a few new ones.
      --------------------------------------------------------------- */
-  function initBackdrop(canvas) {
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+  function initBackdrop(canvas, bubbleCanvas) {
+    const rctx = canvas.getContext('2d'); // ribbons, small
+    const bctx = bubbleCanvas && bubbleCanvas.getContext('2d'); // bubbles, full size
+    if (!rctx || !bctx) return;
 
-    const ANGLES = [15, 75, 0].map((d) => (d * Math.PI) / 180);
-    const KEYS = ['c', 'm', 'y'];
-    const LEVELS = 16;
+    const LO = 6; // page pixels per ribbon pixel
     const BUSY_MS = 33; // about 30 frames a second while something is moving
-    const IDLE_MS = 200; // the resting drift is slow, so it needs far fewer
-    const SIGMA = 130; // reach of the pointer
-    const RIPPLE_LIFE = 1.9;
+    const IDLE_MS = 66; // everything drifts slowly, so 15 is plenty at rest
+    const REACH = 170; // how far the pointer reaches
+    const MARGIN = 90; // bubbles live a little beyond the edges so they never pop in
+    const MAX_BUBBLES = 30;
+    const RIBBONS = [
+      { key: 'c', y: 0.3, amp: 0.13, k: 1.15, sp: 0.1, ph: 0.4, wid: 0.2, kw: 1.7, wsp: 0.07, tilt: 0.16 },
+      { key: 'm', y: 0.56, amp: 0.15, k: 0.9, sp: -0.08, ph: 2.3, wid: 0.23, kw: 1.3, wsp: -0.06, tilt: -0.12 },
+      { key: 'y', y: 0.8, amp: 0.12, k: 1.4, sp: 0.12, ph: 4.1, wid: 0.19, kw: 2.1, wsp: 0.05, tilt: 0.1 }
+    ];
+    const LAYERS = [1, 0.72, 0.46, 0.24]; // each ribbon is four nested bands, so its edges fade out
+
+    // Text that is not on a glass sheet (the name and the headings). Bubbles fade out as they reach it.
+    const clearEls = Array.from(document.querySelectorAll('.hero-title, #hero-canvas, main h2, .sub, .big-links'));
+    let clearRects = [];
+
     const ptr = { x: -999, y: -999, tx: -999, ty: -999, s: 0, ts: 0, moved: -1e9 };
-    const ripples = [];
     let w = 0;
     let h = 0;
     let dpr = 1;
-    let cell = 26;
-    let coarse = 0; // extra cell size added by the governor on slow machines
-    let t = 3;
+    let t = 4;
     let raf = 0;
     let last = 0;
     let running = false;
     let lastScroll = window.scrollY;
     let scrollUntil = 0;
-    let sprites = null;
-    let spriteKey = '';
-    let slow = 0; // consecutive slow draws, used to coarsen the grid on weak machines
+    let bubbles = [];
+    let slow = 0;
     let drawn = 0;
+    let throttle = 1; // 1, then 2 or 3 if drawing keeps taking too long
+    let rgbKey = '';
+    let RGB = {};
 
-    const size = () => {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      cell = (w < 700 ? 30 : 26) + coarse;
-      canvas.width = Math.round(w * dpr);
-      canvas.height = Math.round(h * dpr);
-      canvas.style.width = w + 'px';
-      canvas.style.height = h + 'px';
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const toRGB = (hex) => {
+      const n = parseInt((hex || '').replace('#', ''), 16);
+      return Number.isNaN(n) ? [128, 128, 128] : [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     };
-
-    function buildSprites() {
-      const R = cell * 0.46;
-      const px = 2 * Math.ceil(R * dpr + 1); // even, so the centre sits on a whole device pixel
-      sprites = {
-        px,
-        list: KEYS.map((key) => {
-          const arr = [];
-          for (let l = 1; l <= LEVELS; l++) {
-            const c = document.createElement('canvas');
-            c.width = c.height = px;
-            const g = c.getContext('2d');
-            g.fillStyle = P[key];
-            g.beginPath();
-            g.arc(px / 2, px / 2, (R * l * dpr) / LEVELS, 0, TAU);
-            g.fill();
-            arr.push(c);
-          }
-          return arr;
-        })
-      };
-      spriteKey = [P.c, P.m, P.y, cell, dpr].join('|');
+    const rgba = (c, a) => 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + a.toFixed(3) + ')';
+    function colours() {
+      const key = [P.paper, P.c, P.m, P.y].join('|');
+      if (key === rgbKey) return;
+      rgbKey = key;
+      RGB = { paper: toRGB(P.paper), c: toRGB(P.c), m: toRGB(P.m), y: toRGB(P.y) };
     }
 
-    const quiet = [];
-    const hot = [];
+    function makeBubbles() {
+      const rand = rng(7);
+      const small = w < 700;
+      const n = small ? 7 : 13;
+      const rmax = small ? 40 : 62;
+      bubbles = [];
+      for (let i = 0; i < n; i++) {
+        const q = Math.pow(rand(), 1.7);
+        const r = (small ? 9 : 11) + q * (rmax - (small ? 9 : 11));
+        const z = 0.45 + 0.55 * (r / rmax);
+        bubbles.push({
+          x: rand() * w,
+          y: rand() * h,
+          r,
+          z,
+          vy: 5 + 13 * z + rand() * 3,
+          sw: 0.25 + rand() * 0.35, // sway speed
+          sa: 4 + rand() * 9, // sway reach, px per second
+          ph: rand() * TAU,
+          ux: 0,
+          uy: 0,
+          dx: -999,
+          dy: -999,
+          pop: -1,
+          wait: 0,
+          seen: 1, // how visible it is, 0 to 1 (it fades near unglassed text)
+          life: 0 // 0 means it lives forever, otherwise seconds left (bubbles blown by a click)
+        });
+      }
+    }
+
+    function size() {
+      const nw = window.innerWidth;
+      // On phones the address bar changes the height while scrolling; only grow, so no gap opens up.
+      const nh = nw === w ? Math.max(h, window.innerHeight) : window.innerHeight;
+      const widthChanged = nw !== w;
+      w = nw;
+      h = nh;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.ceil(w / LO);
+      canvas.height = Math.ceil(h / LO);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      bubbleCanvas.width = Math.round(w * dpr);
+      bubbleCanvas.height = Math.round(h * dpr);
+      bubbleCanvas.style.width = w + 'px';
+      bubbleCanvas.style.height = h + 'px';
+      if (widthChanged || !bubbles.length) makeBubbles();
+    }
+
+    // --- ribbons -----------------------------------------------------------
+    function drawRibbons(sy) {
+      const sx = canvas.width / w;
+      const sc = canvas.height / h;
+      rctx.setTransform(sx, 0, 0, sc, 0, 0);
+      rctx.globalCompositeOperation = 'source-over';
+      rctx.fillStyle = P.paper;
+      rctx.fillRect(0, 0, w, h);
+      rctx.globalCompositeOperation = P.blend === 'screen' ? 'screen' : 'multiply';
+      const dark = mqDark.matches;
+      const layerAlpha = dark ? 0.04 : 0.045; // keeps the brightest fold close to the paper colour
+      const steps = Math.max(18, Math.round(w / 48));
+      const reach2 = 2 * REACH * REACH;
+      RIBBONS.forEach((rb, i) => {
+        const top = [];
+        const bot = [];
+        for (let s = 0; s <= steps; s++) {
+          const u = s / steps;
+          const x = -40 + u * (w + 80);
+          let c =
+            h *
+            (rb.y +
+              rb.tilt * (u - 0.5) +
+              rb.amp * Math.sin(u * TAU * rb.k * 0.6 + t * rb.sp + rb.ph) +
+              rb.amp * 0.4 * Math.sin(u * TAU * rb.k * 1.3 - t * rb.sp * 1.4) +
+              0.17 * Math.sin(sy / 1500 + i * 1.7));
+          const hw = h * rb.wid * 0.5 * (0.22 + 0.78 * Math.abs(Math.sin(u * rb.kw * Math.PI + t * rb.wsp + rb.ph)));
+          if (ptr.s > 0.01) {
+            const dx = x - ptr.x;
+            c += (ptr.y - c) * 0.5 * ptr.s * Math.exp(-(dx * dx) / reach2);
+          }
+          top.push(x, c - hw);
+          bot.push(x, c + hw);
+        }
+        const col = RGB[rb.key];
+        LAYERS.forEach((k) => {
+          rctx.beginPath();
+          // The band narrows to k of its width around the centre line, so mix top and bottom towards the middle
+          for (let s = 0; s <= steps; s++) {
+            const mid = (top[s * 2 + 1] + bot[s * 2 + 1]) / 2;
+            const y = mid + (top[s * 2 + 1] - mid) * k;
+            if (s === 0) rctx.moveTo(top[0], y);
+            else rctx.lineTo(top[s * 2], y);
+          }
+          for (let s = steps; s >= 0; s--) {
+            const mid = (top[s * 2 + 1] + bot[s * 2 + 1]) / 2;
+            rctx.lineTo(bot[s * 2], mid + (bot[s * 2 + 1] - mid) * k);
+          }
+          rctx.closePath();
+          rctx.fillStyle = rgba(col, layerAlpha);
+          rctx.fill();
+        });
+      });
+      rctx.globalCompositeOperation = 'source-over';
+    }
+
+    // --- bubbles -----------------------------------------------------------
+    const wrapY = (b, sy) => {
+      const span = h + 2 * MARGIN;
+      return ((((b.y - sy * b.z * 0.35 + MARGIN) % span) + span) % span) - MARGIN;
+    };
+
+    function drawBubble(b, x, y, fade) {
+      const dark = mqDark.matches;
+      const a = (dark ? 0.4 : 0.34) * b.z * fade;
+      const r = b.r;
+      const lw = Math.max(1, r * 0.035);
+      // The face is nearly clear: a faint cool tint that thickens towards the edge
+      const g = bctx.createRadialGradient(x - r * 0.25, y - r * 0.3, r * 0.1, x, y, r);
+      g.addColorStop(0, rgba(RGB.c, 0));
+      g.addColorStop(0.8, rgba(RGB.c, 0.012 * fade));
+      g.addColorStop(1, rgba(RGB.m, 0.075 * fade));
+      bctx.fillStyle = g;
+      circle(bctx, x, y, r);
+      bctx.fill();
+      // Edge: cyan and magenta slightly out of register, like misregistered print
+      bctx.lineWidth = lw;
+      bctx.lineCap = 'round';
+      bctx.strokeStyle = rgba(RGB.c, a);
+      bctx.beginPath();
+      bctx.arc(x, y, r - lw / 2, -2.5, -0.9);
+      bctx.stroke();
+      bctx.strokeStyle = rgba(RGB.m, a);
+      bctx.beginPath();
+      bctx.arc(x, y, r - lw / 2, 0.6, 2.2);
+      bctx.stroke();
+      bctx.lineWidth = Math.max(0.8, lw * 0.7);
+      bctx.strokeStyle = rgba(RGB.y, a * 0.55);
+      bctx.beginPath();
+      bctx.arc(x, y, r - lw * 1.4, 2.6, 4.2);
+      bctx.stroke();
+      // A small glint
+      bctx.lineWidth = Math.max(1, r * 0.05);
+      bctx.strokeStyle = 'rgba(255,255,255,' + ((dark ? 0.45 : 0.9) * fade * b.z).toFixed(3) + ')';
+      bctx.beginPath();
+      bctx.arc(x, y, r * 0.74, -2.35, -1.8);
+      bctx.stroke();
+    }
+
+    function drawPop(b, x, y) {
+      const e = clamp(b.pop / 0.5, 0, 1);
+      const a = (1 - e) * (1 - e);
+      bctx.lineWidth = Math.max(0.8, b.r * 0.035 * (1 - e));
+      bctx.strokeStyle = rgba(RGB.c, 0.4 * a);
+      circle(bctx, x - 1, y, b.r * (1 + 0.5 * e));
+      bctx.stroke();
+      bctx.strokeStyle = rgba(RGB.m, 0.4 * a);
+      circle(bctx, x + 1, y, b.r * (1 + 0.5 * e));
+      bctx.stroke();
+      for (let i = 0; i < 7; i++) {
+        const ang = (i / 7) * TAU + b.ph;
+        const d = b.r * (0.9 + 1.5 * easeOut(e));
+        bctx.fillStyle = rgba(RGB[i % 3 === 0 ? 'c' : i % 3 === 1 ? 'm' : 'y'], 0.55 * a);
+        circle(bctx, x + Math.cos(ang) * d, y + Math.sin(ang) * d, 1.2 + 1.6 * (1 - e));
+        bctx.fill();
+      }
+    }
+
+    // 1 well away from the text, down to 0.08 when a bubble would sit on it
+    function clearFade(x, y, r) {
+      let f = 1;
+      for (let i = 0; i < clearRects.length; i++) {
+        const q = clearRects[i];
+        const dx = Math.max(q.left - 6 - x, 0, x - (q.right + 6));
+        const dy = Math.max(q.top - 6 - y, 0, y - (q.bottom + 6));
+        const k = clamp(Math.sqrt(dx * dx + dy * dy) / (r + 26), 0, 1);
+        f = Math.min(f, 0.08 + 0.92 * k * k);
+      }
+      return f;
+    }
+
+    function drawBubbles(sy) {
+      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bctx.clearRect(0, 0, w, h);
+      clearRects = [];
+      for (let i = 0; i < clearEls.length; i++) {
+        const q = clearEls[i].getBoundingClientRect();
+        if (q.bottom > -100 && q.top < h + 100 && q.width > 0) clearRects.push(q);
+      }
+      for (let i = 0; i < bubbles.length; i++) {
+        const b = bubbles[i];
+        const y = wrapY(b, sy);
+        const x = b.x;
+        b.dx = x;
+        b.dy = y;
+        if (y < -b.r * 2 || y > h + b.r * 2) continue;
+        if (b.pop >= 0) {
+          if (b.pop < 0.5) drawPop(b, x, y);
+          continue;
+        }
+        const near = clearFade(x, y, b.r);
+        b.seen = near;
+        const fade = (b.life > 0 ? clamp(b.life / 1.2, 0, 1) : 1) * near;
+        if (fade > 0.01) drawBubble(b, x, y, fade);
+      }
+    }
 
     function draw() {
-      if ([P.c, P.m, P.y, cell, dpr].join('|') !== spriteKey) buildSprites();
       const t0 = performance.now();
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-      const sy = mqReduce.matches ? 0 : window.scrollY * 0.22;
-      const dark = mqDark.matches;
-      const alpha = dark ? 0.13 : 0.1; // the resting field stays quiet
-      const hotAlpha = dark ? 0.19 : 0.2; // dots the pointer or a ripple is touching get a second pass
-      const reach = 2 * SIGMA * SIGMA;
-      const pad = cell;
-      const px = sprites.px;
-      const half = px / 2;
-
-      for (let k = 0; k < 3; k++) {
-        const th = ANGLES[k];
-        const cos = Math.cos(th);
-        const sin = Math.sin(th);
-        // Bounds of the viewport in the rotated lattice
-        let u0 = Infinity;
-        let u1 = -Infinity;
-        let v0 = Infinity;
-        let v1 = -Infinity;
-        [[0, 0], [w, 0], [0, h], [w, h]].forEach(([cx, cy]) => {
-          const u = cx * cos + cy * sin;
-          const v = -cx * sin + cy * cos;
-          u0 = Math.min(u0, u);
-          u1 = Math.max(u1, u);
-          v0 = Math.min(v0, v);
-          v1 = Math.max(v1, v);
-        });
-        quiet.length = 0;
-        hot.length = 0;
-        for (let v = Math.floor(v0 / cell) * cell; v <= v1 + cell; v += cell) {
-          for (let u = Math.floor(u0 / cell) * cell; u <= u1 + cell; u += cell) {
-            let x = u * cos - v * sin;
-            let y = u * sin + v * cos;
-            if (x < -pad || x > w + pad || y < -pad || y > h + pad) continue;
-
-            // Slow drifting field, a little different for each ink
-            const yy = y + sy;
-            const a = 0.5 + 0.5 * Math.sin(x * 0.0043 + t * 0.12 + k * 2.1) * Math.sin(yy * 0.0052 - t * 0.09 + k * 1.3);
-            const b = 0.5 + 0.5 * Math.sin((x + yy) * 0.0031 + t * 0.07 + k * 0.9);
-            let f = 0.04 + 0.42 * a * b;
-            let touch = 0;
-
-            const gx = x - ptr.x;
-            const gy = y - ptr.y;
-            const d2 = gx * gx + gy * gy;
-            if (ptr.s > 0.01 && d2 < reach * 4) {
-              const g = ptr.s * Math.exp(-d2 / reach);
-              f += 0.95 * g;
-              touch += g;
-              const d = Math.sqrt(d2) || 1;
-              x += (gx / d) * g * 11;
-              y += (gy / d) * g * 11;
-            }
-            for (let i = 0; i < ripples.length; i++) {
-              const rp = ripples[i];
-              const age = t - rp.t0;
-              const amp = Math.max(0, 1 - age / RIPPLE_LIFE);
-              const dx = x - rp.x;
-              const dy = y - rp.y;
-              const off = Math.sqrt(dx * dx + dy * dy) - age * 460;
-              if (off > -170 && off < 170) {
-                const e = 0.9 * amp * amp * Math.exp(-(off * off) / 5408);
-                f += e;
-                touch += e;
-              }
-            }
-
-            const level = Math.round(Math.sqrt(f > 1 ? 1 : f) * LEVELS);
-            if (level < 1) continue;
-            const dx0 = Math.round(x * dpr) - half;
-            const dy0 = Math.round(y * dpr) - half;
-            quiet.push(dx0, dy0, level - 1);
-            if (touch > 0.06) hot.push(dx0, dy0, level - 1);
-          }
-        }
-        const set = sprites.list[k];
-        ctx.globalAlpha = alpha;
-        for (let i = 0; i < quiet.length; i += 3) ctx.drawImage(set[quiet[i + 2]], quiet[i], quiet[i + 1]);
-        ctx.globalAlpha = hotAlpha;
-        for (let i = 0; i < hot.length; i += 3) ctx.drawImage(set[hot[i + 2]], hot[i], hot[i + 1]);
-      }
-      ctx.globalAlpha = 1;
+      colours();
+      const sy = mqReduce.matches ? 0 : window.scrollY;
+      drawRibbons(sy);
+      drawBubbles(sy);
       return performance.now() - t0;
     }
 
-    // If drawing keeps taking too long (an old phone, software rendering), use a coarser grid.
+    // --- motion ------------------------------------------------------------
+    function step(dt) {
+      t += dt;
+      const ease = 1 - Math.exp(-dt * 12);
+      ptr.x += (ptr.tx - ptr.x) * ease;
+      ptr.y += (ptr.ty - ptr.y) * ease;
+      ptr.s += (ptr.ts - ptr.s) * (1 - Math.exp(-dt * 7));
+      const damp = Math.exp(-dt * 1.8);
+      for (let i = bubbles.length - 1; i >= 0; i--) {
+        const b = bubbles[i];
+        if (b.pop >= 0) {
+          b.pop += dt;
+          if (b.pop > 0.5 && b.life > 0) {
+            bubbles.splice(i, 1);
+            continue;
+          }
+          if (b.pop > 0.5) {
+            b.wait -= dt;
+            if (b.wait <= 0) respawn(b);
+          }
+          continue;
+        }
+        if (b.life > 0) {
+          b.life -= dt;
+          if (b.life <= 0) {
+            bubbles.splice(i, 1);
+            continue;
+          }
+        }
+        // Drift away from the pointer
+        if (ptr.s > 0.05) {
+          const dx = b.dx - ptr.x;
+          const dy = b.dy - ptr.y;
+          const d = Math.sqrt(dx * dx + dy * dy) || 1;
+          const range = b.r + REACH * 0.7;
+          if (d < range) {
+            const f = Math.pow(1 - d / range, 2) * 520 * ptr.s;
+            b.ux += (dx / d) * f * dt;
+            b.uy += (dy / d) * f * dt;
+          }
+        }
+        b.ux *= damp;
+        b.uy *= damp;
+        b.x += (Math.sin(t * b.sw + b.ph) * b.sa + b.ux) * dt;
+        b.y += (-b.vy + b.uy) * dt;
+        if (b.x < -b.r) b.x = w + b.r;
+        else if (b.x > w + b.r) b.x = -b.r;
+      }
+    }
+
+    function respawn(b) {
+      b.pop = -1;
+      b.x = Math.random() * w;
+      b.y = h + MARGIN * 0.6;
+      b.ux = b.uy = 0;
+    }
+
+    const GLASS = '.glass, .plate-label, .ledger, .hero-foot, .cx-bar, .top-inner, .foot .wrap';
+    function onClick(e) {
+      if (mqReduce.matches) return;
+      const el = e.target;
+      if (!el || !el.closest || el.closest('a, button, input, textarea, select, summary, .plate-art')) return;
+      // A bubble behind a glass sheet is blurred away, so it cannot be popped
+      const behindGlass = document.elementsFromPoint(e.clientX, e.clientY).some((n) => n.closest && n.closest(GLASS));
+      if (behindGlass) return;
+      for (let i = 0; i < bubbles.length; i++) {
+        const b = bubbles[i];
+        if (b.pop >= 0 || b.seen < 0.3) continue;
+        const dx = e.clientX - b.dx;
+        const dy = e.clientY - b.dy;
+        if (dx * dx + dy * dy < (b.r + 10) * (b.r + 10)) {
+          b.pop = 0;
+          b.wait = 1.5 + Math.random() * 2;
+          ptr.moved = performance.now();
+          return;
+        }
+      }
+      // Only empty space blows new bubbles, so selecting text or using the page never does
+      if (!/^(MAIN|SECTION|DIV|BODY|HTML|HEADER|FOOTER)$/.test(el.tagName)) return;
+      // Nothing there: blow a few small bubbles from the spot
+      const sy = window.scrollY;
+      for (let i = 0; i < 3; i++) {
+        if (bubbles.length >= MAX_BUBBLES) break;
+        const r = 7 + Math.random() * 9;
+        const z = 0.5 + Math.random() * 0.3;
+        bubbles.push({
+          x: e.clientX + (Math.random() - 0.5) * 30,
+          y: e.clientY + sy * z * 0.35 + (Math.random() - 0.5) * 20,
+          r,
+          z,
+          vy: 22 + Math.random() * 16,
+          sw: 0.4 + Math.random() * 0.4,
+          sa: 6 + Math.random() * 8,
+          ph: Math.random() * TAU,
+          ux: (Math.random() - 0.5) * 60,
+          uy: 0,
+          dx: e.clientX,
+          dy: e.clientY,
+          pop: -1,
+          wait: 0,
+          seen: 1,
+          life: 5 + Math.random() * 3
+        });
+      }
+      ptr.moved = performance.now();
+    }
+
+    // If drawing keeps taking too long, redraw less often rather than stutter
     function govern(ms) {
       drawn++;
-      if (drawn < 12) return; // ignore warm-up
-      slow = ms > 22 ? slow + 1 : Math.max(0, slow - 1);
-      if (slow >= 12 && coarse < 18) {
+      if (drawn < 12) return;
+      slow = ms > 14 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow >= 12 && throttle < 3) {
         slow = 0;
-        coarse += 6;
-        size();
-        buildSprites();
-        draw();
+        throttle += 1;
       }
     }
 
@@ -1394,15 +1612,12 @@
         lastScroll = window.scrollY;
         scrollUntil = now + 300;
       }
-      const busy = ripples.length > 0 || now < scrollUntil || now - ptr.moved < 1500 || Math.abs(ptr.ts - ptr.s) > 0.02;
-      if (now - last >= (busy ? BUSY_MS : IDLE_MS)) {
+      const popping = bubbles.some((b) => b.pop >= 0 && b.pop < 0.5);
+      const busy = popping || now < scrollUntil || now - ptr.moved < 1500 || Math.abs(ptr.ts - ptr.s) > 0.02;
+      if (now - last >= (busy ? BUSY_MS : IDLE_MS) * throttle) {
         const dt = Math.min((now - last) / 1000, 0.25);
         last = now;
-        t += dt;
-        ptr.x += (ptr.tx - ptr.x) * 0.22;
-        ptr.y += (ptr.ty - ptr.y) * 0.22;
-        ptr.s += (ptr.ts - ptr.s) * 0.12;
-        while (ripples.length && t - ripples[0].t0 > RIPPLE_LIFE) ripples.shift();
+        step(dt);
         govern(draw());
       }
       raf = requestAnimationFrame(frame);
@@ -1425,7 +1640,6 @@
       if (mqReduce.matches) {
         stop();
         ptr.s = 0;
-        ripples.length = 0;
         draw();
       } else {
         start();
@@ -1450,15 +1664,11 @@
     window.addEventListener(
       'pointerdown',
       (e) => {
-        if (mqReduce.matches) return;
-        ripples.push({ x: e.clientX, y: e.clientY, t0: t });
-        if (ripples.length > 4) ripples.shift();
-        if (e.pointerType !== 'mouse') {
-          ptr.x = ptr.tx = e.clientX;
-          ptr.y = ptr.ty = e.clientY;
-          ptr.ts = 1;
-          ptr.moved = performance.now();
-        }
+        if (mqReduce.matches || e.pointerType === 'mouse') return;
+        ptr.x = ptr.tx = e.clientX;
+        ptr.y = ptr.ty = e.clientY;
+        ptr.ts = 1;
+        ptr.moved = performance.now();
       },
       { passive: true }
     );
@@ -1467,6 +1677,7 @@
     };
     window.addEventListener('pointerup', release, { passive: true });
     window.addEventListener('pointercancel', release, { passive: true });
+    window.addEventListener('click', onClick);
     root.addEventListener('mouseleave', () => {
       ptr.ts = 0;
     });
@@ -1484,7 +1695,7 @@
     repaints.push(draw);
 
     size();
-    buildSprites();
+    colours();
     draw();
     sync();
   }
@@ -1521,5 +1732,5 @@
   if (carousel) safely(initCarousel, carousel);
 
   const backdrop = document.getElementById('backdrop');
-  if (backdrop) safely(initBackdrop, backdrop);
+  if (backdrop) safely(initBackdrop, backdrop, document.getElementById('bubbles'));
 })();

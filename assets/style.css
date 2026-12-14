@@ -51,6 +51,11 @@
   --magenta: #e8217e;
   --yellow: #ffd21f;
   --blend: multiply;
+  --gpad: clamp(0.75rem, 2vw, 1.25rem); /* how far a glass sheet reaches past its text; never more than the page margin */
+  --glass: rgb(247 248 250 / 0.7);
+  --glass-edge: rgb(10 13 36 / 0.1);
+  --glass-lit: rgb(255 255 255 / 0.65);
+  --glass-shadow: rgb(10 13 36 / 0.22);
   --display: "Syne", "Helvetica Neue", Arial, sans-serif;
   --text: "Newsreader", Georgia, "Times New Roman", serif;
 }
@@ -66,6 +71,10 @@
     --magenta: #ff4d9d;
     --yellow: #ffe14d;
     --blend: screen;
+    --glass: rgb(11 12 20 / 0.68);
+    --glass-edge: rgb(255 255 255 / 0.1);
+    --glass-lit: rgb(255 255 255 / 0.07);
+    --glass-shadow: rgb(0 0 0 / 0.55);
   }
 }
 
@@ -139,8 +148,10 @@ button:focus-visible {
   top: 1rem;
 }
 
-/* Page background: halftone inks drawn by main.js, behind everything */
-#backdrop {
+/* Page background, drawn by main.js behind everything: ink ribbons (a small canvas stretched
+   to fit, so it is soft) and a few clear soap bubbles. Both stay close to the paper colour. */
+#backdrop,
+#bubbles {
   display: none;
   position: fixed;
   top: 0;
@@ -149,8 +160,100 @@ button:focus-visible {
   pointer-events: none;
 }
 
-.js #backdrop {
+.js #backdrop,
+.js #bubbles {
   display: block;
+}
+
+/* Frosted glass. Every block of text sits on one, so anything crisp that drifts
+   behind it (a bubble's edge, a ribbon's fold) is blurred away and cannot cross a letter. */
+.js .glass,
+.js .plate-label,
+.js .ledger,
+.js .hero-foot,
+.js .cx-bar,
+.js .top-inner,
+.js .foot .wrap {
+  background: var(--glass);
+  border: 1px solid var(--glass-edge);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 0 var(--glass-lit), 0 14px 34px -22px var(--glass-shadow);
+  -webkit-backdrop-filter: blur(16px) saturate(1.15);
+  backdrop-filter: blur(16px) saturate(1.15);
+}
+
+/* The sheet reaches past the text by --gpad, so the text keeps its place on the grid */
+.js .glass,
+.js .plate-label,
+.js .ledger,
+.js .hero-foot {
+  margin-inline: calc(var(--gpad) * -1);
+  padding-inline: var(--gpad);
+}
+
+.js .glass,
+.js .plate-label {
+  padding-block: var(--gpad);
+}
+
+.js .work-note.glass {
+  margin-bottom: clamp(1.5rem, 4vw, 3rem);
+  width: fit-content;
+  max-width: calc(100% + 2 * var(--gpad));
+}
+
+.js .ledger > div:first-child {
+  border-top: 0;
+}
+
+.js .hero-foot {
+  padding-block: 0.9rem;
+  border-top: 1px solid var(--glass-edge);
+}
+
+.js .top-inner,
+.js .foot .wrap {
+  width: calc(min(100% - 2.5rem, 72rem) + 2 * var(--gpad));
+  padding-inline: var(--gpad);
+}
+
+.js .top-inner {
+  margin-top: 0.6rem;
+  padding-block: 0.8rem;
+}
+
+.js .foot .wrap {
+  padding-block: 1rem;
+}
+
+.js .foot {
+  border-top: 0;
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .js .glass,
+  .js .plate-label,
+  .js .ledger,
+  .js .hero-foot,
+  .js .cx-bar,
+  .js .top-inner,
+  .js .foot .wrap {
+    background: color-mix(in srgb, var(--paper) 92%, transparent);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .js .glass,
+  .js .plate-label,
+  .js .ledger,
+  .js .hero-foot,
+  .js .cx-bar,
+  .js .top-inner,
+  .js .foot .wrap {
+    background: var(--paper);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 /* Top bar */
@@ -520,6 +623,7 @@ h3 {
 }
 
 .js .cx-track {
+  margin-inline: calc(var(--gpad) * -1);
   display: flex;
   overflow-x: auto;
   overscroll-behavior-x: contain;
@@ -534,7 +638,7 @@ h3 {
 .js .cx-track > .plate {
   flex: 0 0 100%;
   min-width: 0;
-  padding-block: clamp(1.25rem, 3vw, 2rem);
+  padding: clamp(1.25rem, 3vw, 2rem) var(--gpad);
   border-top: 0;
   scroll-snap-align: start;
   scroll-snap-stop: always;
@@ -675,4 +779,11 @@ h3 {
   .cx-mark {
     transition: none;
   }
+}
+
+/* The tab bar is a glass sheet too, reaching past the text like the others */
+.js .cx-bar {
+  left: calc(var(--gpad) * -1);
+  right: calc(var(--gpad) * -1);
+  padding-inline: var(--gpad);
 }
