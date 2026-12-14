@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#101b33"/><polyline points="10,18 24,19 38,23 54,46" fill="none" stroke="#f2f4f7" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="54" cy="46" r="6" fill="#e39a0b"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>N</title>
+  <defs>
+    <path id="n" d="M12 49V18L17 13H20L44 34V13H52V44L47 49H44L20 28V49Z"/>
+  </defs>
+  <rect width="64" height="64" rx="13" fill="#0a0d24"/>
+  <g transform="translate(0 -2.5)">
+    <use href="#n" fill="#12a8e8" transform="translate(-2.2 -0.6)"/>
+    <use href="#n" fill="#e8217e" transform="translate(2.2 0.6)"/>
+    <use href="#n" fill="#f7f8fa"/>
+    <rect x="38" y="53" width="14" height="3.2" fill="#ffd21f"/>
+  </g>
+</svg>
