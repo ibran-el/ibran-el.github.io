@@ -2,7 +2,7 @@
 
 My portfolio, hosted for free on GitHub Pages. It is plain HTML, CSS and JavaScript with no build step and no libraries, so every change is an edit to a text file.
 
-My name resolves out of coloured noise at the top. The projects with public code sit in a carousel, and each one is drawn as its own interactive artwork. Only the Spot the Mask chart shows real results. The other four are illustrations of what each project does, and the page says so. Behind everything is a field of cyan, magenta and yellow halftone dots that swell on their own, bulge away from the pointer and ripple when you click or tap. Below the projects are my papers, my background and my contact details.
+My name resolves out of coloured noise at the top. The projects with public code sit in a carousel, and each one is drawn as its own interactive artwork. Only the Spot the Mask chart shows real results. The other four are illustrations of what each project does, and the page says so. Behind everything are three overprinted ink ribbons in cyan, magenta and yellow, and a few clear soap bubbles. The ribbons drift and bend towards the pointer, the bubbles drift away from it, and clicking a bubble pops it. All the text sits on frosted glass so the background never competes with it. Below the projects are my papers, my background and my contact details.
 
 ## Files
 
@@ -10,7 +10,7 @@ My name resolves out of coloured noise at the top. The projects with public code
 | --- | --- |
 | `index.html` | All the text: intro, projects, research, background, contact |
 | `assets/style.css` | Colours, type and layout. The design tokens are at the top, dark mode just below them |
-| `assets/main.js` | The hero animation, the five artworks, the project carousel and the page background, all drawn on `<canvas>` or plain DOM |
+| `assets/main.js` | The hero animation, the five artworks, the project carousel and the page background (`initBackdrop`) |
 | `assets/fonts/` | Syne and Newsreader, self-hosted, with their licences |
 | `assets/favicon.svg`, `favicon.ico`, `assets/apple-touch-icon.png` | Browser tab icon: an N with a cyan and magenta fringe. The SVG is the source, the other two are rendered from it |
 | `404.html` | Page shown for addresses that don't exist |
@@ -32,7 +32,9 @@ Then open <http://localhost:8000>.
 - **Add a project:** copy one `plate` block inside `<div class="cx-track">`, give its `<canvas>` a new `id`, write a draw function in `assets/main.js` (use `makePlate` as the other artworks do) and register it in the list at the bottom of the file under that `id`. The carousel builds its tabs, buttons and counter from the plates it finds, so nothing else needs editing. A project without an artwork can simply drop the canvas. Projects without public code go in the "Also built" list instead.
 - **Shorten a tab name:** the tab uses the plate's title. Add `data-tab="Short name"` to the `<article>` when the title is too long, as the dyslexia project does.
 - **Reorder projects:** move the `plate` blocks around inside `cx-track`. The first one is what people see first.
-- **Tune the background:** `initBackdrop` in `assets/main.js` has its settings at the top: the three screen angles, `BUSY_MS` and `IDLE_MS` (how often it redraws), and `SIGMA` (how far the pointer reaches). The resting dot opacity is `alpha` in `draw`. To remove the background, delete the `<canvas id="backdrop">` line in `index.html`.
+- **Tune the background:** `initBackdrop` in `assets/main.js` has its settings at the top. `RIBBONS` sets where each ribbon sits and how it moves, `layerAlpha` in `drawRibbons` sets how strong the ink is, `BUSY_MS` and `IDLE_MS` set how often it redraws, and `REACH` sets how far the pointer reaches. The number of bubbles is `n` in `makeBubbles`. To remove the background, delete the two `<canvas>` lines (`backdrop` and `bubbles`) at the top of `<body>` in `index.html`.
+- **Put text on glass:** add `class="glass"` to the block. The `plate-label`, the ledgers, the top bar, the carousel tab bar, the hero caption and the footer already are. The glass colours are `--glass` and friends at the top of `assets/style.css`. Keep text on glass: the ribbons are tuned so the weakest text still has about 6.5 to 1 contrast against them, but that figure counts the glass.
+- **Keep bubbles off a heading:** `clearEls` in `initBackdrop` lists the text that is not on glass (the name and the headings). Bubbles fade out as they reach anything in that list.
 - **Change colours or fonts:** edit the variables at the top of `assets/style.css`. The artworks read their colours from the same variables, so they follow along.
 
 ## Accessibility and fallbacks
@@ -41,7 +43,9 @@ Then open <http://localhost:8000>.
 - The carousel is native scrolling with snap points, so swipe, trackpad and scroll wheel all work. The tabs and arrow buttons are real buttons, the left and right arrow keys work once the slides are focused, and a hidden status line announces which project is showing.
 - With `prefers-reduced-motion` on, the hero, the artworks and the background are drawn once and do not animate.
 - Animations pause when scrolled out of view or when the tab is in the background, and the hero stops drawing once it has settled.
-- The background redraws about five times a second while nothing is happening and about thirty while you move the pointer, click or scroll. If a device takes too long to draw it, the dots get larger and fewer until it keeps up.
+- The background redraws about fifteen times a second while nothing is happening and about thirty while you move the pointer, click or scroll. If a device takes too long to draw it, it redraws less often until it keeps up.
+- Without `backdrop-filter` support the glass becomes a nearly solid sheet, and with `prefers-reduced-transparency` on it becomes solid.
+- Clicks only affect the bubbles on empty space or on a bubble you can see. Links, buttons, drawings and text are left alone, so selecting text never blows bubbles.
 - If canvas fails, the name appears as normal text and the background is simply absent.
 
 ## Publishing
