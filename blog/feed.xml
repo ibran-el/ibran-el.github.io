@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Nicholaus Ladislaus</title>
+  <subtitle>Writing and diary entries by Nicholaus Ladislaus.</subtitle>
+  <link href="https://ibran-el.github.io/blog/feed.xml" rel="self"/>
+  <link href="https://ibran-el.github.io/blog/"/>
+  <id>https://ibran-el.github.io/blog/</id>
+  <updated>2026-12-14T00:00:00Z</updated>
+  <author><name>Nicholaus Ladislaus</name></author>
+
+</feed>

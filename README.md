@@ -2,7 +2,7 @@
 
 My portfolio, hosted for free on GitHub Pages. It is plain HTML, CSS and JavaScript with no build step and no libraries, so every change is an edit to a text file.
 
-My name resolves out of coloured noise at the top. The projects with public code sit in a carousel, and each one is drawn as its own interactive artwork. Only the Spot the Mask chart shows real results. The other four are illustrations of what each project does, and the page says so. Behind everything are three overprinted ink ribbons in cyan, magenta and yellow, and a few clear soap bubbles. The ribbons drift and bend towards the pointer, the bubbles drift away from it, and clicking a bubble pops it. All the text sits on frosted glass so the background never competes with it. Below the projects are my papers, my background and my contact details.
+My name resolves out of coloured noise at the top. The projects with public code sit in a carousel, and each one is drawn as its own interactive artwork. Only the Spot the Mask chart shows real results. The other four are illustrations of what each project does, and the page says so. Behind everything are three overprinted ink ribbons in cyan, magenta and yellow, and a few clear soap bubbles. The ribbons drift and bend towards the pointer, the bubbles drift away from it, and clicking a bubble pops it. All the text sits on frosted glass so the background never competes with it. Below the projects are my papers, my background and my contact details. My writing and diary live on a separate Blog page.
 
 ## Files
 
@@ -14,6 +14,10 @@ My name resolves out of coloured noise at the top. The projects with public code
 | `assets/fonts/` | Syne and Newsreader, self-hosted, with their licences |
 | `assets/favicon.svg`, `favicon.ico`, `assets/apple-touch-icon.png` | Browser tab icon: an N with a cyan and magenta fringe. The SVG is the source, the other two are rendered from it |
 | `404.html` | Page shown for addresses that don't exist |
+| `_blog/posts/` | The blog posts, one Markdown file each. `_example.md` explains the syntax and is not published |
+| `_blog/build.py` | Turns those files into the pages below. Python 3, no libraries |
+| `blog/`, `sitemap.xml` | Built by the script. Don't edit them by hand, edit the Markdown and build again. `blog/img/` is for pictures used in posts and is never touched by the build |
+| `robots.txt` | Points search engines at the sitemap |
 
 ## Preview locally
 
@@ -37,6 +41,18 @@ Then open <http://localhost:8000>.
 - **Keep bubbles off a heading:** `clearEls` in `initBackdrop` lists the text that is not on glass (the name and the headings). Bubbles fade out as they reach anything in that list.
 - **Change colours or fonts:** edit the variables at the top of `assets/style.css`. The artworks read their colours from the same variables, so they follow along.
 
+## Writing blog posts
+
+1. Start a post with `python3 _blog/build.py new "Title" --tags Diary`. This creates `_blog/posts/title.md` with today's date, marked `draft: true`. (Or copy `_example.md`.)
+2. Write it in Markdown. `_blog/posts/_example.md` lists everything that works, including code, tables, images and checkboxes.
+3. Remove the `draft: true` line when it is ready, run `python3 _blog/build.py`, then commit and push. The build rewrites the post's page, the list, the tag pages, the feed and the sitemap, and removes pages for posts that no longer exist.
+
+Settings at the top of each post: `title` and `date` are required, `summary`, `tags` and `updated` are optional. `draft: true` leaves a post out of the build. `unlisted: true` builds the page but leaves it out of the list, the feed and the sitemap and asks search engines not to index it.
+
+**This repository is public.** `unlisted` and `draft` posts are hidden from the site, not from GitHub, so anyone who finds the repository can read the Markdown. Keep anything truly private in a folder outside the repo, or in `_blog/drafts/`, which is ignored by git.
+
+If the site moves to its own domain, change `SITE` at the top of `_blog/build.py` and build again.
+
 ## Accessibility and fallbacks
 
 - Every artwork has a text description for screen readers, and the project text works without JavaScript. Without JavaScript the carousel is just the five projects stacked one under another.
@@ -50,7 +66,7 @@ Then open <http://localhost:8000>.
 
 ## Publishing
 
-Push to `main`. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. The site goes live at the address shown on that page.
+Build the blog first if you changed a post, then push to `main`. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. The site goes live at the address shown on that page.
 
 ## Using your own domain
 

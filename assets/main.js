@@ -1239,7 +1239,7 @@
     const LAYERS = [1, 0.72, 0.46, 0.24]; // each ribbon is four nested bands, so its edges fade out
 
     // Text that is not on a glass sheet (the name and the headings). Bubbles fade out as they reach it.
-    const clearEls = Array.from(document.querySelectorAll('.hero-title, #hero-canvas, main h2, .sub, .big-links'));
+    const clearEls = Array.from(document.querySelectorAll('.hero-title, #hero-canvas, main h1, main h2, .sub, .big-links, .blog-intro, .blog-tags, .blog-feed'));
     let clearRects = [];
 
     const ptr = { x: -999, y: -999, tx: -999, ty: -999, s: 0, ts: 0, moved: -1e9 };
