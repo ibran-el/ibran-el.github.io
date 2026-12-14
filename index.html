@@ -21,6 +21,7 @@
   <script src="assets/main.js" defer></script>
 </head>
 <body>
+  <canvas id="backdrop" aria-hidden="true"></canvas>
   <a class="skip" href="#work">Skip to projects</a>
 
   <header class="top">
@@ -60,6 +61,8 @@
         <h2 id="work-title">Projects</h2>
         <p class="work-note">These five have public code. The drawings next to them are mine, not screenshots, and only the Spot the Mask chart uses real numbers. The rest just show roughly what each project does.</p>
 
+        <div class="carousel" data-carousel>
+        <div class="cx-track">
         <article class="plate">
           <div class="plate-art">
             <canvas id="plate-loss" role="img" aria-label="Chart of Spot the Mask log loss by model version: 0.040, 0.039, 0.036, then 0.014 for the weighted ensemble. Lower is better."></canvas>
@@ -116,7 +119,7 @@
           </div>
         </article>
 
-        <article class="plate">
+        <article class="plate" data-tab="Dyslexia screening">
           <div class="plate-art">
             <canvas id="plate-bias" role="img" aria-label="Illustration of two score distributions, one for children up to 12 and one for children over 12. With bias mitigation applied, the second distribution moves closer to the first."></canvas>
           </div>
@@ -130,6 +133,8 @@
             <p class="links"><a href="https://github.com/ibran-el/gdg">Source code</a></p>
           </div>
         </article>
+        </div>
+        </div>
 
         <h3 class="sub" id="also-title">Also built, code not public</h3>
         <dl class="ledger" aria-labelledby="also-title">

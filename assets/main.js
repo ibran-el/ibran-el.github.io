@@ -1,5 +1,5 @@
 /*
-  Draws the hero (a name that resolves out of noise) and the five project artworks.
+  Draws the hero (a name that resolves out of noise) and the five project artworks, runs the project carousel and paints the page background.
   Plain JavaScript on <canvas>, no libraries. Colours come from the CSS variables in style.css.
   Animations pause when off screen, and stop entirely if the visitor prefers reduced motion.
 */
@@ -1065,6 +1065,430 @@
     });
   }
 
+
+  /* ---------------------------------------------------------------
+     Carousel: native scroll-snap does the sliding. This adds the
+     tabs, arrows, keyboard keys and a status line for screen readers.
+     --------------------------------------------------------------- */
+  function initCarousel(box) {
+    const track = box.querySelector('.cx-track');
+    const slides = track ? Array.from(track.children) : [];
+    const n = slides.length;
+    if (n < 2) return;
+
+    const make = (tag, cls, text) => {
+      const e = document.createElement(tag);
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
+    };
+    const chevron = (d) =>
+      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + d + '"/></svg>';
+
+    const names = slides.map((sl) => sl.dataset.tab || sl.querySelector('h3').textContent.trim());
+    const titles = slides.map((sl) => sl.querySelector('h3').textContent.trim());
+
+    box.setAttribute('role', 'group');
+    box.setAttribute('aria-roledescription', 'carousel');
+    box.setAttribute('aria-label', 'Projects');
+    track.setAttribute('role', 'group');
+    track.setAttribute('aria-label', 'Project slides');
+    track.tabIndex = 0;
+    slides.forEach((sl, i) => {
+      sl.setAttribute('role', 'group');
+      sl.setAttribute('aria-roledescription', 'slide');
+      sl.setAttribute('aria-label', (i + 1) + ' of ' + n + ': ' + titles[i]);
+    });
+
+    const bar = make('div', 'cx-bar');
+    const list = make('ol', 'cx-tabs');
+    const mark = make('span', 'cx-mark');
+    list.setAttribute('aria-label', 'Choose a project');
+    const tabs = names.map((name, i) => {
+      const li = make('li');
+      const b = make('button', 'cx-tab', name);
+      b.type = 'button';
+      b.addEventListener('click', () => goTo(i));
+      li.appendChild(b);
+      list.appendChild(li);
+      return b;
+    });
+    list.appendChild(mark);
+
+    const controls = make('div', 'cx-controls');
+    const count = make('span', 'cx-count');
+    const prev = make('button', 'cx-btn');
+    const next = make('button', 'cx-btn');
+    prev.type = next.type = 'button';
+    prev.setAttribute('aria-label', 'Previous project');
+    next.setAttribute('aria-label', 'Next project');
+    prev.innerHTML = chevron('M15 5l-7 7 7 7');
+    next.innerHTML = chevron('M9 5l7 7-7 7');
+    prev.addEventListener('click', () => goTo(index - 1));
+    next.addEventListener('click', () => goTo(index + 1));
+    controls.append(count, prev, next);
+
+    const status = make('p', 'sr-only');
+    status.setAttribute('role', 'status');
+
+    bar.append(list, controls);
+    box.insertBefore(bar, track);
+    box.appendChild(status);
+
+    let index = 0;
+    let ready = false;
+    const smooth = () => (mqReduce.matches ? 'auto' : 'smooth');
+
+    function place(animate) {
+      const t = tabs[index];
+      mark.style.transition = animate ? '' : 'none';
+      mark.style.width = t.offsetWidth + 'px';
+      mark.style.transform = 'translateX(' + t.offsetLeft + 'px)';
+      const want = t.offsetLeft - (list.clientWidth - t.offsetWidth) / 2;
+      list.scrollTo({ left: Math.max(0, want), behavior: animate ? smooth() : 'auto' });
+    }
+
+    function show(i, animate) {
+      index = i;
+      tabs.forEach((t, k) => {
+        if (k === i) t.setAttribute('aria-current', 'true');
+        else t.removeAttribute('aria-current');
+      });
+      prev.disabled = i === 0;
+      next.disabled = i === n - 1;
+      count.textContent = i + 1 + ' / ' + n;
+      place(animate);
+      if (ready) status.textContent = 'Project ' + (i + 1) + ' of ' + n + ': ' + titles[i];
+    }
+
+    function goTo(i) {
+      const k = clamp(i, 0, n - 1);
+      track.scrollTo({ left: k * track.clientWidth, behavior: smooth() });
+    }
+
+    let ticking = false;
+    let lastW = track.clientWidth;
+    track.addEventListener(
+      'scroll',
+      () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          ticking = false;
+          // While the width is changing the position means nothing yet; the observer below realigns
+          if (track.clientWidth !== lastW) return;
+          const i = clamp(Math.round(track.scrollLeft / (track.clientWidth || 1)), 0, n - 1);
+          if (i !== index) show(i, true);
+        });
+      },
+      { passive: true }
+    );
+
+    track.addEventListener('keydown', (e) => {
+      if (e.target !== track || e.altKey || e.ctrlKey || e.metaKey) return;
+      const to = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: n - 1 }[e.key];
+      if (to === undefined) return;
+      e.preventDefault();
+      goTo(to);
+    });
+
+    // Keep the current slide in place when the width changes
+    new ResizeObserver(() => {
+      const w = track.clientWidth;
+      if (!w) return;
+      if (w !== lastW) {
+        lastW = w;
+        track.scrollTo({ left: index * w, behavior: 'auto' });
+      }
+      place(false);
+    }).observe(track);
+
+    show(0, false);
+    // Fonts change the tab widths, so place the marker again once they load
+    document.fonts.ready.then(() => place(false)).catch(() => {});
+    ready = true;
+  }
+
+
+  /* ---------------------------------------------------------------
+     Backdrop: three ink screens (cyan, magenta, yellow) at the angles
+     used in halftone printing. The dots swell with a slow drifting
+     field, bulge away from the pointer and ripple when you click or tap.
+     Dots are pre-drawn at 16 sizes and stamped, which is far cheaper
+     than drawing thousands of circles every frame.
+     --------------------------------------------------------------- */
+  function initBackdrop(canvas) {
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const ANGLES = [15, 75, 0].map((d) => (d * Math.PI) / 180);
+    const KEYS = ['c', 'm', 'y'];
+    const LEVELS = 16;
+    const BUSY_MS = 33; // about 30 frames a second while something is moving
+    const IDLE_MS = 200; // the resting drift is slow, so it needs far fewer
+    const SIGMA = 130; // reach of the pointer
+    const RIPPLE_LIFE = 1.9;
+    const ptr = { x: -999, y: -999, tx: -999, ty: -999, s: 0, ts: 0, moved: -1e9 };
+    const ripples = [];
+    let w = 0;
+    let h = 0;
+    let dpr = 1;
+    let cell = 26;
+    let coarse = 0; // extra cell size added by the governor on slow machines
+    let t = 3;
+    let raf = 0;
+    let last = 0;
+    let running = false;
+    let lastScroll = window.scrollY;
+    let scrollUntil = 0;
+    let sprites = null;
+    let spriteKey = '';
+    let slow = 0; // consecutive slow draws, used to coarsen the grid on weak machines
+    let drawn = 0;
+
+    const size = () => {
+      w = window.innerWidth;
+      h = window.innerHeight;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      cell = (w < 700 ? 30 : 26) + coarse;
+      canvas.width = Math.round(w * dpr);
+      canvas.height = Math.round(h * dpr);
+      canvas.style.width = w + 'px';
+      canvas.style.height = h + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+
+    function buildSprites() {
+      const R = cell * 0.46;
+      const px = 2 * Math.ceil(R * dpr + 1); // even, so the centre sits on a whole device pixel
+      sprites = {
+        px,
+        list: KEYS.map((key) => {
+          const arr = [];
+          for (let l = 1; l <= LEVELS; l++) {
+            const c = document.createElement('canvas');
+            c.width = c.height = px;
+            const g = c.getContext('2d');
+            g.fillStyle = P[key];
+            g.beginPath();
+            g.arc(px / 2, px / 2, (R * l * dpr) / LEVELS, 0, TAU);
+            g.fill();
+            arr.push(c);
+          }
+          return arr;
+        })
+      };
+      spriteKey = [P.c, P.m, P.y, cell, dpr].join('|');
+    }
+
+    const quiet = [];
+    const hot = [];
+
+    function draw() {
+      if ([P.c, P.m, P.y, cell, dpr].join('|') !== spriteKey) buildSprites();
+      const t0 = performance.now();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const sy = mqReduce.matches ? 0 : window.scrollY * 0.22;
+      const dark = mqDark.matches;
+      const alpha = dark ? 0.13 : 0.1; // the resting field stays quiet
+      const hotAlpha = dark ? 0.19 : 0.2; // dots the pointer or a ripple is touching get a second pass
+      const reach = 2 * SIGMA * SIGMA;
+      const pad = cell;
+      const px = sprites.px;
+      const half = px / 2;
+
+      for (let k = 0; k < 3; k++) {
+        const th = ANGLES[k];
+        const cos = Math.cos(th);
+        const sin = Math.sin(th);
+        // Bounds of the viewport in the rotated lattice
+        let u0 = Infinity;
+        let u1 = -Infinity;
+        let v0 = Infinity;
+        let v1 = -Infinity;
+        [[0, 0], [w, 0], [0, h], [w, h]].forEach(([cx, cy]) => {
+          const u = cx * cos + cy * sin;
+          const v = -cx * sin + cy * cos;
+          u0 = Math.min(u0, u);
+          u1 = Math.max(u1, u);
+          v0 = Math.min(v0, v);
+          v1 = Math.max(v1, v);
+        });
+        quiet.length = 0;
+        hot.length = 0;
+        for (let v = Math.floor(v0 / cell) * cell; v <= v1 + cell; v += cell) {
+          for (let u = Math.floor(u0 / cell) * cell; u <= u1 + cell; u += cell) {
+            let x = u * cos - v * sin;
+            let y = u * sin + v * cos;
+            if (x < -pad || x > w + pad || y < -pad || y > h + pad) continue;
+
+            // Slow drifting field, a little different for each ink
+            const yy = y + sy;
+            const a = 0.5 + 0.5 * Math.sin(x * 0.0043 + t * 0.12 + k * 2.1) * Math.sin(yy * 0.0052 - t * 0.09 + k * 1.3);
+            const b = 0.5 + 0.5 * Math.sin((x + yy) * 0.0031 + t * 0.07 + k * 0.9);
+            let f = 0.04 + 0.42 * a * b;
+            let touch = 0;
+
+            const gx = x - ptr.x;
+            const gy = y - ptr.y;
+            const d2 = gx * gx + gy * gy;
+            if (ptr.s > 0.01 && d2 < reach * 4) {
+              const g = ptr.s * Math.exp(-d2 / reach);
+              f += 0.95 * g;
+              touch += g;
+              const d = Math.sqrt(d2) || 1;
+              x += (gx / d) * g * 11;
+              y += (gy / d) * g * 11;
+            }
+            for (let i = 0; i < ripples.length; i++) {
+              const rp = ripples[i];
+              const age = t - rp.t0;
+              const amp = Math.max(0, 1 - age / RIPPLE_LIFE);
+              const dx = x - rp.x;
+              const dy = y - rp.y;
+              const off = Math.sqrt(dx * dx + dy * dy) - age * 460;
+              if (off > -170 && off < 170) {
+                const e = 0.9 * amp * amp * Math.exp(-(off * off) / 5408);
+                f += e;
+                touch += e;
+              }
+            }
+
+            const level = Math.round(Math.sqrt(f > 1 ? 1 : f) * LEVELS);
+            if (level < 1) continue;
+            const dx0 = Math.round(x * dpr) - half;
+            const dy0 = Math.round(y * dpr) - half;
+            quiet.push(dx0, dy0, level - 1);
+            if (touch > 0.06) hot.push(dx0, dy0, level - 1);
+          }
+        }
+        const set = sprites.list[k];
+        ctx.globalAlpha = alpha;
+        for (let i = 0; i < quiet.length; i += 3) ctx.drawImage(set[quiet[i + 2]], quiet[i], quiet[i + 1]);
+        ctx.globalAlpha = hotAlpha;
+        for (let i = 0; i < hot.length; i += 3) ctx.drawImage(set[hot[i + 2]], hot[i], hot[i + 1]);
+      }
+      ctx.globalAlpha = 1;
+      return performance.now() - t0;
+    }
+
+    // If drawing keeps taking too long (an old phone, software rendering), use a coarser grid.
+    function govern(ms) {
+      drawn++;
+      if (drawn < 12) return; // ignore warm-up
+      slow = ms > 22 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow >= 12 && coarse < 18) {
+        slow = 0;
+        coarse += 6;
+        size();
+        buildSprites();
+        draw();
+      }
+    }
+
+    function frame(now) {
+      raf = 0;
+      if (!running) return;
+      if (window.scrollY !== lastScroll) {
+        lastScroll = window.scrollY;
+        scrollUntil = now + 300;
+      }
+      const busy = ripples.length > 0 || now < scrollUntil || now - ptr.moved < 1500 || Math.abs(ptr.ts - ptr.s) > 0.02;
+      if (now - last >= (busy ? BUSY_MS : IDLE_MS)) {
+        const dt = Math.min((now - last) / 1000, 0.25);
+        last = now;
+        t += dt;
+        ptr.x += (ptr.tx - ptr.x) * 0.22;
+        ptr.y += (ptr.ty - ptr.y) * 0.22;
+        ptr.s += (ptr.ts - ptr.s) * 0.12;
+        while (ripples.length && t - ripples[0].t0 > RIPPLE_LIFE) ripples.shift();
+        govern(draw());
+      }
+      raf = requestAnimationFrame(frame);
+    }
+
+    function start() {
+      if (running || mqReduce.matches || document.hidden) return;
+      running = true;
+      last = 0;
+      raf = requestAnimationFrame(frame);
+    }
+
+    function stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+      raf = 0;
+    }
+
+    function sync() {
+      if (mqReduce.matches) {
+        stop();
+        ptr.s = 0;
+        ripples.length = 0;
+        draw();
+      } else {
+        start();
+      }
+    }
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (mqReduce.matches) return;
+        if (ptr.s < 0.05) {
+          ptr.x = e.clientX;
+          ptr.y = e.clientY;
+        }
+        ptr.tx = e.clientX;
+        ptr.ty = e.clientY;
+        ptr.ts = 1;
+        ptr.moved = performance.now();
+      },
+      { passive: true }
+    );
+    window.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (mqReduce.matches) return;
+        ripples.push({ x: e.clientX, y: e.clientY, t0: t });
+        if (ripples.length > 4) ripples.shift();
+        if (e.pointerType !== 'mouse') {
+          ptr.x = ptr.tx = e.clientX;
+          ptr.y = ptr.ty = e.clientY;
+          ptr.ts = 1;
+          ptr.moved = performance.now();
+        }
+      },
+      { passive: true }
+    );
+    const release = (e) => {
+      if (e.pointerType !== 'mouse') ptr.ts = 0;
+    };
+    window.addEventListener('pointerup', release, { passive: true });
+    window.addEventListener('pointercancel', release, { passive: true });
+    root.addEventListener('mouseleave', () => {
+      ptr.ts = 0;
+    });
+
+    let resizeTimer = 0;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        size();
+        draw();
+      }, 120);
+    });
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : sync()));
+    mqReduce.addEventListener('change', sync);
+    repaints.push(draw);
+
+    size();
+    buildSprites();
+    draw();
+    sync();
+  }
+
   /* --------------------------------------------------------------- */
   const safely = (fn, ...args) => {
     try {
@@ -1092,4 +1516,10 @@
     const el = document.getElementById(id);
     if (el) safely(plates[id], el);
   });
+
+  const carousel = document.querySelector('[data-carousel]');
+  if (carousel) safely(initCarousel, carousel);
+
+  const backdrop = document.getElementById('backdrop');
+  if (backdrop) safely(initBackdrop, backdrop);
 })();

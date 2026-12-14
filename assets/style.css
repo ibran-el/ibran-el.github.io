@@ -139,6 +139,20 @@ button:focus-visible {
   top: 1rem;
 }
 
+/* Page background: halftone inks drawn by main.js, behind everything */
+#backdrop {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.js #backdrop {
+  display: block;
+}
+
 /* Top bar */
 .top-inner {
   display: flex;
@@ -312,21 +326,13 @@ h3 {
   min-width: 0;
 }
 
-.plate:nth-of-type(even) .plate-art {
-  grid-column: 6 / span 7;
-}
-
-.plate:nth-of-type(even) .plate-label {
-  grid-column: 2 / span 4;
-}
-
 .plate canvas {
   display: block;
   width: 100%;
   aspect-ratio: 4 / 3;
   background: var(--plate);
   border-radius: 2px;
-  touch-action: pan-y;
+  touch-action: manipulation; /* a horizontal swipe on a drawing moves the carousel */
 }
 
 .plate-label .year {
@@ -502,5 +508,171 @@ h3 {
 @media (max-width: 360px) {
   h2 {
     font-size: 1.9rem;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Project carousel. Without scripting the slides just stack.
+   --------------------------------------------------------------- */
+.js .carousel {
+  position: relative;
+  padding-top: 4rem;
+}
+
+.js .cx-track {
+  display: flex;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.js .cx-track::-webkit-scrollbar {
+  display: none;
+}
+
+.js .cx-track > .plate {
+  flex: 0 0 100%;
+  min-width: 0;
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+  border-top: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.cx-track:focus-visible {
+  outline-offset: -3px;
+}
+
+.cx-bar {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  height: 4rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.cx-tabs {
+  position: relative;
+  display: flex;
+  gap: 0.25rem 1.75rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 0.5rem;
+  overflow-x: auto;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.cx-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.cx-tab {
+  flex: none;
+  padding: 0.35rem 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: 700 0.9375rem var(--display);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.cx-tab:hover,
+.cx-tab[aria-current="true"] {
+  color: var(--ink);
+}
+
+/* The underline is three inks, each a little out of register */
+.cx-mark {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 6px;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--cyan), var(--cyan)) 0 0 / calc(100% - 4px) 2px no-repeat,
+    linear-gradient(var(--magenta), var(--magenta)) 2px 2px / calc(100% - 4px) 2px no-repeat,
+    linear-gradient(var(--yellow), var(--yellow)) 4px 4px / calc(100% - 4px) 2px no-repeat;
+  transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.cx-controls {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.cx-count {
+  margin-right: 0.5rem;
+  color: var(--ink);
+  font: 600 0.9375rem var(--display);
+  font-variant-numeric: tabular-nums;
+}
+
+.cx-btn {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  padding: 0;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.cx-btn:hover:not(:disabled) {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.cx-btn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.cx-btn svg {
+  width: 1.05rem;
+  height: 1.05rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  .js .cx-track > .plate {
+    align-content: start;
+  }
+
+  .cx-count {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cx-mark {
+    transition: none;
   }
 }
