@@ -478,7 +478,7 @@ def page(title, description, path, main, *, current_nav=False, noindex=False, ki
 
   <footer class="foot">
     <div class="wrap">
-      <p>&copy; {year} {AUTHOR}. Plain HTML, CSS and JavaScript, hosted on GitHub Pages.</p>
+      <p>&copy; {year} {AUTHOR}</p>
     </div>
   </footer>
 </body>

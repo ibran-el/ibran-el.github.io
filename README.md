@@ -66,11 +66,11 @@ If the site moves to its own domain, change `SITE` at the top of `_blog/build.py
 
 ## Publishing
 
-Build the blog first if you changed a post, then push to `main`. In the repository, open **Settings → Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. The site goes live at the address shown on that page.
+Build the blog first if you changed a post, then push to `main`. In the repository, open **Settings > Pages**, choose **Deploy from a branch**, then `main` and `/ (root)`. The site goes live at the address shown on that page.
 
 ## Using your own domain
 
-1. Buy or register the domain, then enter it under **Settings → Pages → Custom domain**. GitHub shows the DNS records to add.
+1. Buy or register the domain, then enter it under **Settings > Pages > Custom domain**. GitHub shows the DNS records to add.
 2. GitHub adds a `CNAME` file to the repo. Keep it.
 3. Update the `canonical` and `og:url` addresses in `index.html` to match.
 
