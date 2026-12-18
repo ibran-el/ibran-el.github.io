@@ -43,7 +43,7 @@ from pathlib import Path
 SITE = "https://ibran-el.github.io"
 AUTHOR = "Nicholaus Ladislaus"
 BLOG_TITLE = "Blog"
-BLOG_INTRO = "Notes, writing and diary entries."
+BLOG_INTRO = "Whatever I feel like writing down."
 BLOG_DESCRIPTION = "Writing and diary entries by Nicholaus Ladislaus."
 MARKER = "<!-- built by _blog/build.py, edit the Markdown in _blog/posts instead -->"
 RESERVED = {"tag", "img", "feed"}
@@ -504,7 +504,7 @@ def render_list(posts, heading, intro, all_tags, current_tag=None):
             chips.append('<a href="/blog/tag/%s/"%s>%s</a>' % (slugify(t), cur, esc(t)))
         parts.append('      <p class="blog-tags" aria-label="Filter by tag">%s</p>' % " ".join(chips))
     if not posts:
-        parts.append('      <p class="glass empty">Nothing posted yet.</p>')
+        parts.append('      <p class="glass empty">Nothing here yet.</p>')
     year = None
     for p in posts:
         if p.date.year != year:
@@ -524,7 +524,7 @@ def render_list(posts, heading, intro, all_tags, current_tag=None):
         </div>""")
     if year is not None:
         parts.append("      </dl>")
-    parts.append("      <p class=\"blog-feed\"><a href=\"/blog/feed.xml\">Feed for readers</a></p>")
+    parts.append("      <p class=\"blog-feed\"><a href=\"/blog/feed.xml\">RSS</a></p>")
     parts.append("    </div>")
     return "\n".join(parts)
 
