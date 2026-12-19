@@ -23,10 +23,19 @@
   buttons.forEach(button => button.addEventListener('click', () => {
     applyTheme(root.dataset.theme === 'day' ? 'night' : 'day');
   }));
+  const menu = document.querySelector('.menu-toggle');
+  const menuNav = document.getElementById('primary-nav');
+  if (menu && menuNav) {
+    const close = () => menu.setAttribute('aria-expanded','false');
+    menu.addEventListener('click', () => menu.setAttribute('aria-expanded', String(menu.getAttribute('aria-expanded') !== 'true')));
+    menuNav.addEventListener('click', e => {if (e.target.closest('a')) close();});
+    document.addEventListener('keydown', e => {if(e.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {close();menu.focus();}});
+    document.addEventListener('click', e => {if(!e.target.closest('.study-top')) close();});
+  }
   const nav = [...document.querySelectorAll('.top nav a[href^="#"]')];
   const sections = nav.map(link => ({ link, section: document.getElementById(link.hash.slice(1)) }))
     .filter(item => item.section);
-  if (sections.length && 'IntersectionObserver' in window) {
+  if (!document.body.classList.contains('living-study') && sections.length && 'IntersectionObserver' in window) {
     const active = id => nav.forEach(link => {
       if (link.hash === '#' + id) link.setAttribute('aria-current','location');
       else link.removeAttribute('aria-current');

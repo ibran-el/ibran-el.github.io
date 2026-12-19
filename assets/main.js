@@ -809,7 +809,7 @@
     const canvas = document.getElementById('hero-canvas');
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
-    const LINES = ['Nicholaus', 'Ladislaus'];
+    const LINES = ['Nicholaus'];
     const heroFont = (px) => `800 ${px}px ${FONT_D}`;
     const ptr = { x: -9999, y: -9999, active: false };
 
@@ -969,7 +969,8 @@
     function draw() {
       if (!N) return;
       ctx.clearRect(0, 0, W, H);
-      const colors = [P.ink, P.c, P.m, P.y];
+      // The name always sits on the night study, so in day mode keep its main ink light.
+      const colors = [root.dataset.theme === 'day' ? '#fff6ea' : P.ink, P.c, P.m, P.y];
       const offs = [[0, 0], [-1.1, 0.6], [1.1, -0.6], [0.4, 1.2]];
       const b = [0, Math.floor(N * 0.58), Math.floor(N * 0.76), Math.floor(N * 0.94), N];
       const h = size / 2;
@@ -1068,6 +1069,10 @@
         }
       }, 150);
     });
+    new ResizeObserver(() => {
+      const width = Math.floor(canvas.parentElement.getBoundingClientRect().width);
+      if (!mqReduce.matches && width >= 50 && width !== W && build(W > 0)) {root.classList.remove('canvas-failed');draw();wake();}
+    }).observe(canvas.parentElement);
     repaints.push(draw);
 
     const fontReady = Promise.race([
@@ -1078,9 +1083,11 @@
     fontReady.then(() => {
       if (mqReduce.matches) return;
       if (!build(false)) {
-        root.classList.add('canvas-failed');
+        // A deep-linked section may initially hide the home scene. Build when it becomes visible.
+        if (canvas.parentElement.getBoundingClientRect().width >= 50) root.classList.add('canvas-failed');
         return;
       }
+      root.classList.remove('canvas-failed');
       draw();
       wake();
     });
@@ -1260,7 +1267,7 @@
     const LAYERS = [1, 0.72, 0.46, 0.24]; // each ribbon is four nested bands, so its edges fade out
 
     // Text that is not on a glass sheet (the name and the headings). Bubbles fade out as they reach it.
-    const clearEls = Array.from(document.querySelectorAll('.hero-title, #hero-canvas, main h1, main h2, .welcome-story p, .section-lede, .plate-label, .ledger, .room-scene, .sub, .big-links, .blog-intro, .blog-tags, .blog-feed'));
+    const clearEls = Array.from(document.querySelectorAll('.hero-title, #hero-canvas, main h1, main h2, .welcome-story p, .section-lede, .plate-label, .ledger, .study-intro, .open-folio, .letter-paper, .sub, .big-links, .blog-intro, .blog-tags, .blog-feed'));
     let clearRects = [];
 
     const ptr = { x: -999, y: -999, tx: -999, ty: -999, s: 0, ts: 0, moved: -1e9 };
@@ -1569,7 +1576,7 @@
     function onClick(e) {
       if (mqReduce.matches) return;
       const el = e.target;
-      if (!el || !el.closest || el.closest('a, button, input, textarea, select, summary, .plate-art, #hero-canvas, .room-scene, p, h1, h2, h3, .signature-controls')) return;
+      if (!el || !el.closest || el.closest('a, button, input, textarea, select, summary, .plate-art, #hero-canvas, p, h1, h2, h3, .signature-controls')) return;
       // A bubble behind a glass sheet is blurred away, so it cannot be popped
       const behindGlass = document.elementsFromPoint(e.clientX, e.clientY).some((n) => n.closest && n.closest(GLASS));
       if (behindGlass) return;
@@ -1586,7 +1593,7 @@
         }
       }
       // Only empty space blows new bubbles, so selecting text or using the page never does
-      if (!/^(MAIN|SECTION|DIV|BODY|HTML|HEADER|FOOTER)$/.test(el.tagName)) return;
+      if (!/^(MAIN|SECTION|DIV|BODY|HTML|HEADER|FOOTER|IMG)$/.test(el.tagName)) return;
       // Nothing there: blow a few small bubbles from the spot
       const sy = window.scrollY;
       for (let i = 0; i < 3; i++) {
@@ -1750,7 +1757,7 @@
   });
 
   const carousel = document.querySelector('[data-carousel]');
-  if (carousel) safely(initCarousel, carousel);
+  if (carousel && !carousel.closest(".pc-desktop")) safely(initCarousel, carousel);
 
   const backdrop = document.getElementById('backdrop');
   if (backdrop) safely(initBackdrop, backdrop, document.getElementById('bubbles'));

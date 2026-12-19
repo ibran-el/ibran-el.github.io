@@ -1,6 +1,14 @@
-# Nic / Emrys — personal site
+## V7 update
 
-A little corner of the internet: an illustrated workspace, interactive project
+The Projects portal now expands only the live laptop display into a flat, tablet-like screen. The keyboard and laptop body remain in the study. Explorer controls, sidebar navigation and the opening contact envelope are unchanged. The screen animates between the original display corners and a front-facing rectangle, reversing when returning home.
+
+## V6 update
+
+Restores the original V4 laptop artwork and screen perspective (no split chassis or artificial rotation). The V5 Explorer sidebar and opening contact envelope remain. The mobile screen retains its flat, tablet-like presentation.
+
+# The Living Study — Nicholaus Ladislaus
+
+A little corner of the internet: a cinematic illustrated workspace, interactive project
 artworks, papers, notes and a blog. The site is plain HTML, CSS and JavaScript,
 with a small dependency-free Python blog builder. No npm install or backend.
 
@@ -130,7 +138,7 @@ features; use it only for trusted content and do not add untrusted scripts.
 
 | What | Where |
 | --- | --- |
-| Welcome and biography | `index.html`, `.welcome` and `#background` |
+| Welcome and biography | `index.html`, `.study-intro` and `#background` |
 | Projects | `index.html`, `#work` |
 | Research publications | `index.html`, `#research` |
 | Artwork / Sketchbook | `index.html`, `#art` |
@@ -140,7 +148,7 @@ features; use it only for trusted content and do not add untrusted scripts.
 | Lamp / day-night switch and navigation highlight | `assets/workspace.js` |
 | Existing animated name and project artwork | `assets/main.js` |
 
-For a project without public code, copy a row in the **Also built** list.
+For a project without public code, copy a row in the **More things I worked on** list.
 For a featured project, copy a `<article class="plate">` inside `.cx-track`
 and edit its title, description, tools and links. Remove the canvas if you
 don't have an artwork; an ordinary `<img>` with alt text can go in `.plate-art`.
@@ -150,7 +158,7 @@ use the existing `makePlate` pattern and register a new unique canvas ID in
 
 For a paper, copy one `<div>` in the research ledger, retaining the date,
 title, link and accurate status. For a sketch, put an image under
-`assets/drawings/` and add a figure in `#art`, e.g.:
+`assets/drawings/` and add a figure in `#art-gallery` (remove the empty placeholder first), e.g.:
 
 ```html
 <figure>
@@ -159,10 +167,10 @@ title, link and accurate status. For a sketch, put an image under
 </figure>
 ```
 
-The workspace illustration is an inline SVG in `index.html`. Its visible
+The workspace illustration is an optimized WebP in `assets/study-room.webp`. Its visible
 labels are real HTML links/buttons positioned with percentage CSS variables
-(`--x` and `--y`), not text baked into the image. On smaller screens, a quick
-link grid replaces the overlaid labels so they remain easy to tap. Navigation
+(`--x` and `--y`), not text baked into the image. On smaller screens, a
+single collapsible menu provides direct links; room pins remain tappable. Navigation
 always works without the artwork or JavaScript.
 
 ## What is deployed
@@ -176,14 +184,46 @@ always works without the artwork or JavaScript.
 - The original project canvases, carousel, publications, education, experience
   and source links were retained. The detailed background is collapsible.
 - The original particle name is prominent again. Move the pointer across it to scatter grains, or select Replay to reconstruct it from noise. Touch also works; vertical scrolling is preserved.
-- The desk illustration is a new SVG concept asset; it is not presented as one
+- The desk illustration is a generated 3D-style WebP scene asset; it is not presented as one
   of Nic's personal drawings. The sketchbook is ready for his own art.
 - The original pointer-reactive ink ribbons and bubbles are restored on the home page, with a theme-aware palette. Bubbles drift away from the pointer; click empty space to pop or release bubbles. The workspace responds to pointer movement with gentle depth and light.
-- The lamp switches between a warm night scene and daylight, remembering the
+- The lamp switches between night and day interface themes and brightens the room, remembering the
   setting locally in the browser. Canvas animations respect reduced motion.
 - Fonts: Syne and Newsreader, self-hosted under SIL OFL 1.1. Licences are in
   `assets/fonts/`.
 
 ### Cinematic workspace artwork
 
-The hero artwork is `assets/workspace-night.webp`, a 3D-style rendered image (not a live 3D model). The cursor-controlled perspective, lighting and accessible object links remain separate layers. The existing day/night interface toggle brightens the same room artwork in day mode. To replace the artwork, update its path and dimensions in `index.html`, then adjust the `--x`, `--y`, `--hit-w` and `--hit-h` hotspot percentages to match the new object positions. The original particle name, aurora and bubble code remains unchanged.
+The hero artwork is `assets/study-room.webp`, a 3D-style rendered image (not a live 3D model). The cursor-controlled perspective, lighting and accessible object links remain separate layers. The existing day/night interface toggle brightens the same room artwork in day mode. To replace the artwork, update its path and dimensions in `index.html`, then adjust the `--x`, `--y`, `--hit-w` and `--hit-h` hotspot percentages to match the new object positions. The original particle, aurora and bubble physics are retained; the title now reads Nicholaus and the atmosphere is composited over the rendered room. Some glow and bubbles in the scene artwork are baked into the illustration; the live Canvas effects are separate.
+
+## Living Study tour
+
+The home page has one persistent navigation menu (collapsed to Menu on mobile). Six accessible room-object links open a focused view of the corresponding object. Only one main section is displayed at a time; links such as /#research are shareable and browser Back/Forward work. With JavaScript disabled, ordinary links scroll to the full section content. Hover or focus a pin to identify the object; on mobile, tap a pin or open Menu. The lamp changes theme. The Projects view first shows lightweight still frames of the original interactive illustrations; select a project to open its live illustration and details. The project screen retains the original interactive Canvas illustrations; research and background use paper folios, the art section uses a sketchbook, writing uses the typewriter, and contact uses a letter. These are styled HTML, not inaccessible image-only pages. The illustration is a rendered 3D-style image, not a realtime 3D model. All scene imagery is decorative generated art, not represented as your personal drawings.
+
+- Homepage text and content: `index.html`. The art gallery is `#art-gallery`; replace the empty-sketch placeholder when adding your own drawings.
+- Room and object styling: `assets/study.css`; arrival transitions: `assets/study.js`; motion/theme: `assets/main.js` and `assets/workspace.js`.
+- The homepage automatically previews up to three listed blog posts when `scripts/build_site.py` runs. There are no fictional sample posts in the public site. The actual articles remain Markdown files.
+- `draft: true` excludes a post from the generated site, but does not make a pushed source file private. Keep confidential notes outside the public repository or inside the ignored local drafts directory, and check Git status before pushing.
+- Both email addresses are included in Contact. Phone numbers and academic records are intentionally excluded from the public site.
+
+### Scene architecture (v4)
+
+The room is now composited from an inpainted background and individual transparent WebP props. The laptop, research notebook, sketchbook, typewriter, envelope, bookshelf books, lamp, mug and foreground chair each have their own layer. `assets/layers/geometry.json` documents their positions, dimensions, depth coefficients and the laptop screen's four corners; the same geometry is embedded in `index.html` under `#scene-geometry` so the site works without fetching JSON. When changing the artwork, keep both copies aligned and update the corresponding room hotspots. The original complete room artwork remains a static fallback.
+
+The scene stays in place while the selected prop moves forward. The live interface is animated from the object's measured screen rectangle using a shared-element transform. Projects expands the display alone from the original screen quadrilateral into a flat screen, leaving the cutout laptop on the desk. The File Explorer window opens inside the expanding display. Window controls, search, the Projects desktop icon, taskbar, and existing interactive project illustrations work. Its wallpaper mirrors the existing aurora and bubble canvases without a second simulation. On phones the close-up uses an unskewed, touch-friendly desktop.
+
+Research uses two ruled notebook leaves with handwritten-style local font fallbacks (Segoe Print, Bradley Hand, Comic Neue or Comic Sans MS), blue ink and red margin notes. During the transition, independently masked book leaves articulate before revealing the live HTML notes. The source is generated decorative art, not a personal drawing. The other props use local paper/folio transitions. Returning to Home moves the object back to its original position. Reduced-motion preferences bypass these transitions. No 3D engine or additional runtime dependencies were introduced.
+
+- Room, individual props and page leaves: `assets/layers/`.
+- Live transitions and desktop controls: `assets/study.js`.
+- Layer compositing, PC and handwritten notebook styles: `assets/layers.css`.
+- Original pointer-responsive aurora, bubbles, particle typography and project illustrations: `assets/main.js`.
+
+The real-time room is still a lightweight 2.5D composition, not a full 3D model. Some original lighting and aurora are baked into the room artwork, and individual cutout silhouettes are hand-traced approximations. Actual handwriting fonts depend on the visitor's device. Blog generation and the Git-ignored private draft workflow are unchanged.
+
+### V8 transition refinements
+
+Research uses two live page planes projected from the original desk notebook, with a shared spine and real page textures that give way to readable notes. The original book is already open, so the transition lifts and flattens it rather than closing it artificially. On compact layouts the pages remain stacked and use a simpler transition. Blog uses one continuous sheet that feeds from the stationary typewriter roller before expanding into a typewritten reading surface. Existing post markers and all other V7 interfaces remain unchanged.
+
+### V9 research notebook
+The study now contains a closed research notebook. Its cover is a separately textured leaf, matching the desk object. Desktop opening lifts it closed, then unfolds the cover around the spine to reveal the existing notes, without transitioning between different heart illustrations. Compact layouts retain the simpler stacked-page transition. All other V8 interactions are unchanged.

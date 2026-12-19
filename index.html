@@ -1,368 +1,284 @@
-<!doctype html>
+<!DOCTYPE html>
+
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nicholaus Ladislaus</title>
-  <meta name="description" content="A personal site by Nicholaus Ladislaus (Nic / Emrys): projects, research, drawings and occasional writing.">
-  <meta name="theme-color" content="#151e27">
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Nicholaus Ladislaus">
-  <meta property="og:description" content="A personal site by Nicholaus Ladislaus (Nic / Emrys): projects, research, drawings and occasional writing.">
-  <meta property="og:url" content="https://ibran-el.github.io/">
-  <link rel="canonical" href="https://ibran-el.github.io/">
-  <link rel="icon" href="favicon.ico" sizes="32x32">
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-  <link rel="preload" href="assets/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/style.css">
-  <script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('nic-theme')==='day'?'day':'night'}catch(e){}</script>
-  <script src="assets/main.js" defer></script>
-  <script src="assets/workspace.js" defer></script>
-  <script src="assets/room-depth.js" defer></script>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Nicholaus Ladislaus</title>
+<meta content="A personal site by Nicholaus Ladislaus (Nic / Emrys): projects, research, drawings and occasional writing." name="description"/>
+<meta content="#151e27" name="theme-color"/>
+<meta content="website" property="og:type"/>
+<meta content="Nicholaus Ladislaus" property="og:title"/>
+<meta content="A personal site by Nicholaus Ladislaus (Nic / Emrys): projects, research, drawings and occasional writing." property="og:description"/>
+<meta content="https://ibran-el.github.io/" property="og:url"/>
+<link href="https://ibran-el.github.io/" rel="canonical"/>
+<link href="favicon.ico" rel="icon" sizes="32x32"/>
+<link href="assets/favicon.svg" rel="icon" type="image/svg+xml"/>
+<link href="assets/apple-touch-icon.png" rel="apple-touch-icon"/>
+<link as="font" crossorigin="" href="assets/fonts/syne-latin-800-normal.woff2" rel="preload" type="font/woff2"/>
+<link href="assets/style.css" rel="stylesheet"/>
+<link href="assets/study.css" rel="stylesheet"/><link href="assets/layers.css" rel="stylesheet"/>
+<script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('nic-theme')==='day'?'day':'night'}catch(e){}</script>
+<script defer="" src="assets/main.js"></script>
+<script defer="" src="assets/workspace.js"></script>
+<script defer="" src="assets/study.js"></script>
+<noscript><style>.pc-shell{width:min(100% - 2rem,64rem)!important;aspect-ratio:auto!important}.pc-physical,.desktop-icons,.pc-taskbar,.pc-titlebar,.pc-toolbar,.pc-wallpaper{display:none!important}.pc-shell .laptop-frame,.pc-window,.pc-desktop{position:relative!important;inset:auto!important;width:100%!important;height:auto!important;overflow:visible!important;transform:none!important}.pc-window-body{overflow:visible!important}.pc-explorer{padding:1rem}.pc-window-content .plate-art{min-height:200px}.object-bridge{display:none!important}.pc-sidebar,.pc-sidebar-toggle,.pc-nav-back,.pc-keyboard{display:none!important}.pc-rig{position:relative!important;transform:none!important}.mail-stage{height:auto!important;padding:1rem!important}.mail-rig,.mail-face,.mail-letter{position:relative!important;inset:auto!important;width:100%!important;aspect-ratio:auto!important;transform:none!important}.mail-pocket,.mail-back,.mail-flap,.mail-wax{display:none!important}</style></noscript>
 </head>
-<body>
-  <canvas id="backdrop" aria-hidden="true"></canvas>
-  <canvas id="bubbles" aria-hidden="true"></canvas>
-  <a class="skip" href="#content">Skip to content</a>
-
-  <header class="top">
-    <div class="wrap top-inner">
-      <a class="mark" href="#top">Nic <span>/ Emrys</span></a>
-      <nav aria-label="Main">
-        <a href="#top">Home</a>
-        <a href="#work">Projects</a>
-        <a href="#research">Research</a>
-        <a href="#background">Background</a>
-        <a href="/blog/">Blog</a>
-        <a href="#art">Sketchbook</a>
-        <a href="#contact">Contact</a>
-      </nav>
-      <button type="button" class="theme-switch" data-theme-toggle aria-label="Switch to day mode" aria-pressed="false"><span aria-hidden="true" class="theme-icon">☾</span><span class="theme-label">Night</span></button>
-    </div>
-  </header>
-
-  <main id="content">
-    <section class="hero workspace-hero" id="top" aria-labelledby="welcome">
-      <div class="wrap hero-layout">
-        <div class="welcome">
-          <div class="signature">
-            <div class="signature-name">
-              <span class="hero-title signature-fallback" aria-label="Nicholaus Ladislaus"><span>Nicholaus</span><span>Ladislaus</span></span>
-              <canvas id="hero-canvas" aria-hidden="true"></canvas>
-            </div>
-            <div class="signature-controls"><span class="signature-note">Poke the name.</span><button class="name-replay" type="button" aria-label="Replay name animation">↻ Replay</button></div>
-          </div>
-          <div class="welcome-heading">
-          <p class="eyebrow"><span class="status-dot"></span> A little corner of the internet</p>
-          <h1 id="welcome">Hey, I'm Nic.</h1>
-          <p class="alias">They also call me Emrys.</p>
-          </div>
-          <div class="welcome-story">
-          <p>I studied computer science, wandered into AI engineering, and somehow ended up working with heart sounds, satellite images and a bit of robotics.</p>
-          <p>This is where I keep some of the things I've worked on. Sort of my man cave? Just kidding!</p>
-          <div class="welcome-actions">
-            <a class="action-main" href="#work">Explore my work <span aria-hidden="true">↘</span></a>
-            <a class="action-text" href="#background">A bit about me</a>
-          </div>
-          </div>
-
-        </div>
-        <div class="room-block">
-          <div class="room-caption"><span><span class="status-dot"></span> The workspace</span><span>Pick an object to explore.</span></div>
-          <div class="room-scene" data-depth="assets/workspace-depth.webp">
-            <div class="room-atmosphere" aria-hidden="true"></div>
-            <!-- Rendered room art; the links below are real, keyboard-accessible controls. -->
-            <img class="room-illustration room-render" src="assets/workspace-night.webp" width="1536" height="1024" alt="A moonlit study with a coding laptop, open research notebook, bookshelves, handwritten notes, sketchbook and a warmly lit desk lamp." fetchpriority="high" decoding="async">
-            <div class="room-lamp-glow" aria-hidden="true"></div>
-            <a class="room-link research-link" style="--x:26%;--y:73%;--hit-w:35%;--hit-h:20%" href="#research" aria-label="Research, open notebook"><span class="room-badge"><span aria-hidden="true">↗</span> Research</span></a>
-            <a class="room-link projects-link" style="--x:46%;--y:54%;--hit-w:25%;--hit-h:24%" href="#work" aria-label="Projects, laptop"><span class="room-badge"><span aria-hidden="true">↗</span> Projects</span></a>
-            <a class="room-link background-link" style="--x:65%;--y:24%;--hit-w:28%;--hit-h:23%" href="#background" aria-label="Background, bookshelf"><span class="room-badge"><span aria-hidden="true">↗</span> Background</span></a>
-            <a class="room-link writing-link" style="--x:63%;--y:76%;--hit-w:22%;--hit-h:13%" href="/blog/" aria-label="Writing, loose notes"><span class="room-badge"><span aria-hidden="true">↗</span> Writing</span></a>
-            <a class="room-link art-link" style="--x:80%;--y:64%;--hit-w:20%;--hit-h:20%" href="#art" aria-label="Sketchbook"><span class="room-badge"><span aria-hidden="true">↗</span> Sketchbook</span></a>
-            <button type="button" class="room-link lamp-link" style="--x:84%;--y:35%;--hit-w:18%;--hit-h:17%" data-theme-toggle aria-label="Switch to day mode" aria-pressed="false"><span class="room-badge"><span aria-hidden="true">☼</span> Light</span></button>
-          </div>
-          <nav class="room-index" aria-label="Workspace quick links">
-            <a href="#work"><span aria-hidden="true">⌘</span> Projects</a>
-            <a href="#research"><span aria-hidden="true">▤</span> Research</a>
-            <a href="#background"><span aria-hidden="true">◫</span> Background</a>
-            <a href="/blog/"><span aria-hidden="true">✎</span> Writing</a>
-            <a href="#art"><span aria-hidden="true">✳</span> Sketchbook</a>
-            <a href="#contact"><span aria-hidden="true">↗</span> Contact</a>
-          </nav>
-        </div>
-      </div>
-    </section>
-
-    <section class="work" id="work" aria-labelledby="work-title">
-      <div class="wrap">
-        <div class="section-heading"><span class="section-index">01 / The desk</span><h2 id="work-title">Projects</h2>
-        <p class="section-lede">And here we have things I've built, things I've helped build, and a few experiments that grew into something more than just ideas.</p></div>
-        <p class="work-note">The illustrations are interactive; only the Spot the Mask chart shows measured results.</p>
-
-        <div class="carousel" data-carousel>
-        <div class="cx-track">
-        <article class="plate">
-          <div class="plate-art">
-            <canvas id="plate-loss" role="img" aria-label="Spot the Mask log loss by version: 0.040, 0.039, 0.036, then 0.014. Lower is better."></canvas>
-          </div>
-          <div class="plate-label">
-            <p class="year">2026</p>
-            <h3>Spot the Mask</h3>
-            <p>Tells you if someone is wearing a mask. Second place in a Zindi contest run by the CMU-Africa Data Science Club. Log loss went from 0.040 to 0.014.</p>
-            <p class="medium">PyTorch, torchvision, scikit-learn</p>
-            <p class="note">Real numbers. Slide along the curve.</p>
-            <p class="links"><a href="https://github.com/ibran-el/spot-the-mask">Source code</a></p>
-          </div>
-        </article>
-
-        <article class="plate">
-          <div class="plate-art">
-            <canvas id="plate-pitch" role="img" aria-label="Drawing of a football pitch where passes between eleven players form a network."></canvas>
-          </div>
-          <div class="plate-label">
-            <p class="year">2026</p>
-            <h3>Bundesliga Wrapped</h3>
-            <p>A season recap for Bundesliga fans, plus a mode where you play manager. Made for the AWS Sports AI Hackathon at CMU-Africa.</p>
-            <p class="medium">React, Vite, AWS Amplify, API Gateway, Lambda (Python), S3, Amazon Bedrock</p>
-            <p class="note">No live demo. Point at a player.</p>
-            <p class="links"><a href="https://github.com/ibran-el/aws_bundesliga_wrap">Source code</a></p>
-          </div>
-        </article>
-
-        <article class="plate">
-          <div class="plate-art">
-            <canvas id="plate-embed" role="img" aria-label="Drawing of text passages as clustered points, with a moving question linked to its five nearest."></canvas>
-          </div>
-          <div class="plate-label">
-            <p class="year">2024</p>
-            <h3>Univisor</h3>
-            <p>A Telegram bot for questions about university admission in Tanzania. It answers from the official guidebooks. Presented at Westerwelle Startup Haus.</p>
-            <p class="medium">Python, LangChain, Groq (Llama 3), Eden AI embeddings, Google Sheets, Telegram</p>
-            <p class="note">Your pointer is the question.</p>
-            <p class="links"><a href="https://github.com/ibran-el/univisor">Source code</a> <a href="https://github.com/ibran-el/univiz">Earlier web version</a></p>
-          </div>
-        </article>
-
-        <article class="plate">
-          <div class="plate-art">
-            <canvas id="plate-qr" role="img" aria-label="Drawing of a QR code being scanned and stamped Present."></canvas>
-          </div>
-          <div class="plate-label">
-            <p class="year">2024</p>
-            <h3>QR Code Attendance</h3>
-            <p>Scan a student's QR code and they're marked present. Built to replace paper attendance sheets.</p>
-            <p class="medium">Python, Flask, SQLite, html5-qrcode, pdfkit</p>
-            <p class="note">Watch it get stamped.</p>
-            <p class="links"><a href="https://github.com/ibran-el/aaas_qr">Source code</a></p>
-          </div>
-        </article>
-
-        <article class="plate" data-tab="Dyslexia screening">
-          <div class="plate-art">
-            <canvas id="plate-bias" role="img" aria-label="Drawing of two score distributions that move closer when bias mitigation is applied."></canvas>
-          </div>
-          <div class="plate-label">
-            <p class="year">2025</p>
-            <h3>Hybrid AI Dyslexia Screening Assistant</h3>
-            <p>A DevFest Arusha 2025 workshop demo. Two models, one with bias mitigation, and Gemini to explain the result. The data is synthetic, so don't screen anyone with it.</p>
-            <p class="medium">scikit-learn, Streamlit, Gemini API</p>
-            <p class="note">Press the button and the second group catches up.</p>
-            <p><button class="toggle" type="button" aria-pressed="false" data-bias-toggle>Apply bias mitigation</button></p>
-            <p class="links"><a href="https://github.com/ibran-el/gdg">Source code</a></p>
-          </div>
-        </article>
-        </div>
-        </div>
-
-        <h3 class="sub" id="also-title">Also built, code not public</h3>
-        <dl class="ledger" aria-labelledby="also-title">
-          <div>
-            <dt>2025</dt>
-            <dd>
-              <p class="title">MangoMeter</p>
-              <p>Energy monitoring with ESP32 sensors and a live dashboard. Co-built, now running at three community sites.</p>
-            </dd>
-          </div>
-          <div>
-            <dt>2024 to 2025</dt>
-            <dd>
-              <p class="title">Computer Vision Class Monitor</p>
-              <p>Estimates how engaged a classroom is from body pose. OpenCV and YOLOv8.</p>
-            </dd>
-          </div>
-          <div>
-            <dt>2025</dt>
-            <dd>
-              <p class="title">Code-switching in African social media</p>
-              <p>Four of us went through 140,000 tweets from the AfriSenti benchmark. I took Swahili. Switching languages follows the topic.</p>
-            </dd>
-          </div>
-          <div>
-            <dt>2026</dt>
-            <dd>
-              <p class="title">Cross-city transfer in land surface temperature reconstruction</p>
-              <p>Why a land surface temperature model fails in a new city. ECOSTRESS and Landsat data.</p>
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="research" id="research" aria-labelledby="research-title">
-      <div class="wrap">
-        <div class="section-heading"><span class="section-index">02 / The notebook</span><h2 id="research-title">Research</h2>
-        <p class="section-lede">Look at that! Questions I've spent a rather unreasonable amount of time thinking about. Some have made their way into papers.</p></div>
-        <dl class="ledger">
-          <div>
-            <dt><span>2026</span><span>arXiv:2609.37161</span></dt>
-            <dd>
-              <p class="title"><a href="https://arxiv.org/abs/2609.37161">The Vote Hides the Failure: Aggregation Choice and Noise Robustness in Heart Murmur Detection</a></p>
-              <p class="by">Nicholaus Dismas Ladislaus, Olatunji Damilare Emmanuel, Samuel Chol Buol. First author. Accepted at a NeurIPS workshop (non-archival).</p>
-              <p>Two heart murmur detectors, tested with added noise. Which one wins depends on how you combine the predictions and which metric you read.</p>
-            </dd>
-          </div>
-          <div>
-            <dt><span>2026</span><span>arXiv:2606.02375</span></dt>
-            <dd>
-              <p class="title"><a href="https://arxiv.org/abs/2606.02375">WaxalNet: Benchmarking and Adapting Speech Recognition for Spontaneous Speech in 19 African Languages</a></p>
-              <p class="by">One of 31 authors.</p>
-              <p>How speech recognition handles spontaneous speech in 19 African languages. Fine-tuning cut the errors a lot.</p>
-            </dd>
-          </div>
-          <div>
-            <dt><span>2026</span><span>APPEEC</span></dt>
-            <dd>
-              <p class="title">Technical Simulation of a Solar-Diesel-LFP Microgrid for an E-Moto Battery Swap Station: Classical Dispatch and Inventory-Aware Charging Control</p>
-              <p class="by">2026 IEEE PES 18th Asia-Pacific Power and Energy Engineering Conference. Second author.</p>
-            </dd>
-          </div>
-        </dl>
-      </div>
-    </section>
-
-    <section class="background" id="background" aria-labelledby="background-title">
-      <div class="wrap">
-        <div class="section-heading"><span class="section-index">03 / The bookshelf</span><h2 id="background-title">A bit about me</h2>
-        <p class="section-lede">I'm from Tanzania and recently finished my master's at Carnegie Mellon. My interests are admittedly all over the place. I like biology, computers and figuring out how things work.</p>
-        <p class="section-lede">Sometimes that turns into research. Other times, it's a little piece of software, a random sketch, music, a story or some other form of artistic expression. We'll leave those for another time.</p></div>
-
-        <h3 class="sub" id="edu-title">Education</h3>
-        <dl class="ledger" aria-labelledby="edu-title">
-          <div>
-            <dt>Aug 2025 to Dec 2026</dt>
-            <dd>
-              <p class="title">MSc Engineering Artificial Intelligence</p>
-              <p>Carnegie Mellon University Africa. Graduated. Commencement is in May 2027.</p>
-            </dd>
-          </div>
-          <div>
-            <dt>2020 to 2023</dt>
-            <dd>
-              <p class="title">BSc Computer Science</p>
-              <p>Arusha Technical College.</p>
-            </dd>
-          </div>
-        </dl>
-
-        <details class="background-details"><summary>More on my background <span>Experience, talks, competitions and tools</span></summary>
-        <h3 class="sub" id="exp-title">Research and teaching</h3>
-        <dl class="ledger" aria-labelledby="exp-title">
-          <div>
-            <dt>2026</dt>
-            <dd>
-              <p class="title">Data and Model Analyst, researcher</p>
-              <p>Carnegie Mellon University. Did the heart murmur study above, with mentoring from research associates. Helped collect heart sound, ECG and echo recordings for a dataset of 40+ patients.</p>
-            </dd>
-          </div>
-          <div>
-            <dt>2026</dt>
-            <dd>
-              <p class="title">Graduate Teaching Assistant, Agentic AI Foundations and Applications</p>
-              <p>CMU-Africa. Ran coding labs and helped students one on one. Co-coached six capstone teams with another TA.</p>
-            </dd>
-          </div>
-          <div>
-            <dt>2023 to 2025</dt>
-            <dd>
-              <p class="title">Technical Projects Lead, Computer Science and STEM Instructor</p>
-              <p>Africacademy Arusha Science. Co-designed a project-based curriculum with a Fulbright specialist. Taught 3D printing and ESP32. Advised the team that won Technology and Computer Science at Young Scientist Tanzania 2025.</p>
-            </dd>
-          </div>
-          <div>
-            <dt>2023</dt>
-            <dd>
-              <p class="title">Instructor, Arusha Institute of Technology</p>
-              <p>Wrote a seven-month computer literacy and programming course from scratch. 50+ students.</p>
-            </dd>
-          </div>
-          <div>
-            <dt>2023</dt>
-            <dd>
-              <p class="title">Instructor, White Dove College</p>
-              <p>Wrote and taught a computer literacy and programming course for a newly opened college. Up to 40 students, two months.</p>
-            </dd>
-          </div>
-        </dl>
-
-        <h3 class="sub" id="other-title">Other</h3>
-        <dl class="ledger" aria-labelledby="other-title">
-          <div><dt>Competitions</dt><dd><p>Top 10, AI4EAC Climate and Health Risk Prediction Challenge on Zindi. 2nd place, Spot the Mask Challenge (CMU edition).</p></dd></div>
-          <div><dt>Talks</dt><dd><p>Google Developer Group Arusha, Build with AI, 2024 and 2025.</p></dd></div>
-          <div><dt>Programs</dt><dd><p>Westerwelle Startup Haus Digitalent 2.0, Software Development Track. Graduated 2024 to 2025.</p></dd></div>
-          <div><dt>Memberships</dt><dd><p>IEEE CMU-Africa Chapter, CMU-Africa Research Club, AWS CMU Club, CMU-Africa Data Science Club.</p></dd></div>
-          <div><dt>Interested in</dt><dd><p>Computer vision, AI for healthcare, biology, robotics and Earth observation.</p></dd></div>
-        </dl>
-
-        <h3 class="sub" id="tools-title">Tools</h3>
-        <dl class="ledger" aria-labelledby="tools-title">
-          <div><dt>AI and data</dt><dd><p>PyTorch, scikit-learn, LangChain, FAISS, NumPy, pandas, computer vision</p></dd></div>
-          <div><dt>Software</dt><dd><p>Python, PHP, Java, JavaScript, SQL (PostgreSQL, MySQL), Django, Flask, React, MongoDB, Git, Docker</p></dd></div>
-          <div><dt>Cloud</dt><dd><p>AWS Lambda, API Gateway, Amplify, S3 and Bedrock. Render.</p></dd></div>
-          <div><dt>Hardware and design</dt><dd><p>Fusion 360, Blender, 3D printing, Arduino, Raspberry Pi, ESP32</p></dd></div>
-        </dl>
-        </details>
-      </div>
-    </section>
-
-    <section class="creative-corner" id="art" aria-labelledby="art-title">
-      <div class="wrap corner-grid">
-        <div class="corner-panel paper-note">
-          <span class="section-index">04 / The sketchbook</span>
-          <h2 id="art-title">Sketchbook</h2>
-          <p>Some of the drawings are tucked into the projects above. I'll leave a few more here when I get around to it.</p>
-          <a class="corner-link" href="#work">See the interactive drawings <span aria-hidden="true">↗</span></a>
-          <!-- Add original artwork here. See README.md. -->
-        </div>
-        <div class="corner-panel writing-note" id="writing">
-          <span class="section-index">05 / The loose notes</span>
-          <h2>Writing</h2>
-          <p>Occasional thoughts on things I find interesting enough to write about.</p>
-          <a class="corner-link" href="/blog/">Open the blog <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-    </section>
-
-    <section class="contact" id="contact" aria-labelledby="contact-title">
-      <div class="wrap">
-        <span class="section-index">06 / Drop a note</span><h2 id="contact-title">Contact</h2>
-        <!-- EDIT: the full CV has phone numbers in it, so it is not linked here. Add a link to a copy without them if you want one. -->
-        <div class="glass">
-        <p class="section-lede">Have something interesting in mind? Feel free to write to me.</p>
-        <p class="contact-address"><a href="mailto:niladislaus@gmail.com">niladislaus@gmail.com</a></p>
-        <p class="big-links">
-          <a href="https://www.linkedin.com/in/niladislaus">LinkedIn</a>
-          <a href="https://github.com/ibran-el">GitHub</a>
-        </p>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer class="foot">
-    <div class="wrap">
-      <p>&copy; 2026 Nicholaus Ladislaus <span class="foot-separator">·</span> <a href="#top">Back to top ↑</a></p>
-    </div>
-  </footer>
-</body>
+<body class="living-study">
+<canvas aria-hidden="true" id="backdrop"></canvas>
+<canvas aria-hidden="true" id="bubbles"></canvas><div aria-hidden="true" class="layer-scene"><div class="scene-world"><img alt="" class="scene-base" decoding="async" src="assets/layers/room-base.webp"/><div class="scene-prop prop-background" data-prop="background" style="left:59.80861%;top:10.01164%;width:8.73206%;height:18.62631%;--depth:0.2"><img alt="" decoding="async" src="assets/layers/background.webp"/></div><div class="scene-prop prop-writing" data-prop="writing" style="left:9.62919%;top:41.67637%;width:20.99282%;height:25.96042%;--depth:0.8"><img alt="" decoding="async" src="assets/layers/writing.webp"/><img class="typewriter-body" alt="" decoding="async" src="assets/layers/typewriter-body.webp"/></div><div class="scene-prop prop-work" data-prop="work" style="left:34.50957%;top:34.69150%;width:27.63158%;height:36.55413%;--depth:0.9"><img alt="" decoding="async" src="assets/layers/work.webp"/><div class="mini-pc screen-plane"><canvas aria-hidden="true" class="pc-wallpaper"></canvas><div class="mini-icon"><span class="mini-folder"></span>Projects</div><div class="mini-icon second"><span class="mini-terminal">&gt;_</span>GitHub</div><div class="mini-taskbar"><span class="mini-start"><b></b><b></b><b></b><b></b></span><span class="mini-app">▰</span></div></div></div><div class="scene-prop prop-research" data-prop="research" style="left:12.32057%;top:63.67870%;width:31.51914%;height:22.93364%;--depth:1.0"><img alt="" decoding="async" src="assets/layers/research.webp"/></div><div class="scene-prop prop-art" data-prop="art" style="left:60.34689%;top:58.44005%;width:23.26555%;height:21.18743%;--depth:1.0"><img alt="" decoding="async" src="assets/layers/art.webp"/></div><div class="scene-prop prop-contact" data-prop="contact" style="left:81.81818%;top:65.19208%;width:15.19139%;height:14.08615%;--depth:1.0"><img alt="" decoding="async" src="assets/layers/contact.webp"/></div><div class="scene-prop prop-lamp" data-prop="lamp" style="left:79.72488%;top:15.94878%;width:19.13876%;height:49.35972%;--depth:0.45"><img alt="" decoding="async" src="assets/layers/lamp.webp"/></div><div class="scene-prop prop-mug" data-prop="mug" style="left:58.79187%;top:50.98952%;width:7.83493%;height:11.29220%;--depth:0.7"><img alt="" decoding="async" src="assets/layers/mug.webp"/></div><div class="scene-prop prop-foreground" data-prop="foreground" style="left:44.61722%;top:77.88126%;width:44.31818%;height:22.11874%;--depth:1.4"><img alt="" decoding="async" src="assets/layers/foreground.webp"/></div></div></div>
+<a class="skip" href="#content">Skip to content</a>
+<header class="top study-top"><div class="wrap top-inner"><button aria-controls="primary-nav" aria-expanded="false" class="menu-toggle" type="button"><span aria-hidden="true">☰</span> Menu</button><span class="mobile-brand">Nicholaus</span><nav aria-label="Main" id="primary-nav"><a href="#top"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10"></path></svg><span>Home</span></a><a href="#work"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M3 7l9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 17l9 5 9-5"></path></svg><span>Projects</span></a><a href="#research"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 6C8 3 4 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-2-1-6-1-10 2Zm0 0v15"></path></svg><span>Research</span></a><a href="#art"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M3 4h18v16H3zM3 16l5-5 4 4 4-6 5 6M8 8h.01"></path></svg><span>Art</span></a><a href="#writing"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M4 3h13l3 3v15H4zM8 9h8M8 13h8M8 17h5"></path></svg><span>Blog</span></a><a href="#contact"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M2 5h20v14H2zM2 6l10 7 10-7"></path></svg><span>Contact</span></a><a href="#background"><svg aria-hidden="true" viewbox="0 0 24 24"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM3 22v-3a9 9 0 0 1 18 0v3"></path></svg><span>About</span></a></nav><button aria-label="Switch to day mode" aria-pressed="false" class="theme-switch" data-theme-toggle="" type="button"><span aria-hidden="true" class="theme-icon">☾</span><span class="theme-label">Night</span></button></div></header>
+<main id="content">
+<section aria-labelledby="welcome" class="hero workspace-hero" id="top">
+<div class="study-hero wrap">
+<div class="room-scene study-room">
+<img alt="Illustrated night study with a laptop, typewriter, books, sketchbook, envelope and desk lamp, under an aurora-lit window." class="room-illustration room-render" fetchpriority="high" height="859" src="assets/study-room.webp" width="1672"/>
+<div aria-hidden="true" class="room-atmosphere"></div><div aria-hidden="true" class="room-lamp-glow"></div>
+<div class="study-name">
+<h1 class="study-kicker" id="welcome">Hey, I'm Nic. They also call me Emrys.</h1>
+<div class="signature"><div class="signature-name"><span class="hero-title signature-fallback">Nicholaus</span><canvas aria-hidden="true" id="hero-canvas"></canvas></div>
+</div>
+<p class="hero-line">I studied computer science, wandered into AI engineering, and somehow ended up working with heart sounds, satellite images and a bit of robotics.</p><div class="scene-tools"><span class="signature-note">Poke the name.</span><button aria-label="Replay name animation" class="name-replay" type="button">↻</button></div></div>
+<a aria-label="Projects, laptop" class="room-link projects-link" data-object="work" href="#work" style="--x:48.3254%;--y:52.9686%;--hit-w:27.6316%;--hit-h:36.5541%"><span class="room-badge">Projects</span><span aria-hidden="true" class="object-pin"></span></a>
+<a aria-label="Research, closed notebook" class="room-link research-link" data-object="research" href="#research" style="--x:28.0801%;--y:75.1455%;--hit-w:31.5191%;--hit-h:22.9336%"><span class="room-badge">Research</span><span aria-hidden="true" class="object-pin"></span></a>
+<a aria-label="Background, bookshelf" class="room-link background-link" data-object="background" href="#background" style="--x:64.1746%;--y:19.3248%;--hit-w:8.7321%;--hit-h:18.6263%"><span class="room-badge">Background</span><span aria-hidden="true" class="object-pin"></span></a>
+<a aria-label="Blog, typewriter" class="room-link writing-link" data-object="writing" href="#writing" style="--x:20.1256%;--y:54.6566%;--hit-w:20.9928%;--hit-h:25.9604%"><span class="room-badge">Blog</span><span aria-hidden="true" class="object-pin"></span></a>
+<a aria-label="Art, sketchbook" class="room-link art-link" data-object="art" href="#art" style="--x:71.9797%;--y:69.0338%;--hit-w:23.2656%;--hit-h:21.1874%"><span class="room-badge">Art</span><span aria-hidden="true" class="object-pin"></span></a>
+<a aria-label="Contact, envelope" class="room-link contact-link" data-object="contact" href="#contact" style="--x:89.4139%;--y:72.2352%;--hit-w:15.1914%;--hit-h:14.0861%"><span class="room-badge">Contact</span><span aria-hidden="true" class="object-pin"></span></a>
+<button aria-label="Switch to day mode" aria-pressed="false" class="room-link lamp-link" data-object="lamp" data-theme-toggle="" style="--x:89.2943%;--y:40.6286%;--hit-w:19.1388%;--hit-h:49.3597%" type="button"><span class="room-badge">Toggle lighting</span><span aria-hidden="true" class="object-pin"></span></button>
+<p class="room-hint">Explore the room <span aria-hidden="true">·</span> Choose an object</p></div><p class="home-caption">This is where I keep some of the things I’ve worked on. Sort of my man cave? Just kidding!</p>
+</div>
+</section>
+<section aria-labelledby="work-title" class="work study-stage laptop-stage" id="work">
+<div class="wrap portal-wrap pc-shell"><div class="laptop-frame screen-plane"><div class="laptop-screen pc-desktop"><canvas aria-hidden="true" class="pc-wallpaper"></canvas><div class="desktop-icons"><button class="desktop-icon" data-pc-open="projects" type="button"><span aria-hidden="true" class="folder-icon"></span><span>Projects</span></button><a class="desktop-icon" href="https://github.com/ibran-el" rel="noopener" target="_blank"><span aria-hidden="true" class="terminal-icon">&gt;_</span><span>GitHub</span></a></div><div class="pc-window" data-window="projects"><div class="pc-titlebar"><span aria-hidden="true" class="folder-icon small"></span><span>File Explorer</span><div class="pc-controls"><button aria-label="Minimize Projects" data-pc-action="minimize" type="button">−</button><button aria-label="Maximize Projects" aria-pressed="false" data-pc-action="maximize" type="button">□</button><button aria-label="Close Projects" data-pc-action="close" type="button">×</button></div></div><div class="pc-toolbar"><button aria-controls="pc-sidebar" aria-expanded="false" aria-label="Toggle project sidebar" class="pc-sidebar-toggle" type="button">☰</button><button aria-label="Back to all projects" class="pc-nav-back" type="button">←</button><div class="pc-address"><span>Home</span><span>›</span><span class="pc-address-current">Projects</span></div><label class="pc-search"><span aria-hidden="true">⌕</span><input aria-label="Search projects" placeholder="Search projects" type="search"/></label></div><div class="pc-window-body"><aside aria-label="File Explorer folders and projects" class="pc-sidebar" id="pc-sidebar"><p class="pc-sidebar-caption">Quick access</p><button aria-current="true" class="pc-folder-row" data-explorer="all" type="button"><span aria-hidden="true" class="folder-icon small"></span> All projects</button><p class="pc-sidebar-caption">Interactive projects</p><button class="pc-folder-row" data-explorer="0" type="button"><span aria-hidden="true" class="pc-file-icon"></span>Spot the Mask</button><button class="pc-folder-row" data-explorer="1" type="button"><span aria-hidden="true" class="pc-file-icon"></span>Bundesliga Wrapped</button><button class="pc-folder-row" data-explorer="2" type="button"><span aria-hidden="true" class="pc-file-icon"></span>UNIVISOR</button><button class="pc-folder-row" data-explorer="3" type="button"><span aria-hidden="true" class="pc-file-icon"></span>QR Code Attendance</button><button class="pc-folder-row" data-explorer="4" type="button"><span aria-hidden="true" class="pc-file-icon"></span>Dyslexia Screening</button><p class="pc-sidebar-caption">More work</p><button class="pc-folder-row" data-explorer="extra-0" type="button"><span aria-hidden="true" class="pc-file-icon"></span>Remote low-latency robot teleoperation</button><button class="pc-folder-row" data-explorer="extra-1" type="button"><span aria-hidden="true" class="pc-file-icon"></span>Precision Retention</button><button class="pc-folder-row" data-explorer="extra-2" type="button"><span aria-hidden="true" class="pc-file-icon"></span>MangoMeter</button><button class="pc-folder-row" data-explorer="extra-3" type="button"><span aria-hidden="true" class="pc-file-icon"></span>Computer Vision Class Monitor</button><button class="pc-folder-row" data-explorer="extra-4" type="button"><span aria-hidden="true" class="pc-file-icon"></span>Code-switching in African social media</button><button class="pc-folder-row" data-explorer="extra-5" type="button"><span aria-hidden="true" class="pc-file-icon"></span>Cross-city transfer in land surface temperature reconstruction</button></aside><div class="pc-explorer"><div class="pc-window-content">
+<div class="section-heading"><h2 id="work-title">Projects</h2>
+<p class="section-lede pc-lede">And here we have things I've built, things I've helped build, and a few experiments that grew into something more than just ideas.</p></div>
+<div class="project-overview"><div class="project-grid"><button class="project-card" data-project="0" type="button"><img alt="" height="280" loading="lazy" src="assets/thumb-plate-loss.webp" width="420"/><span class="project-card-text"><strong>Spot the Mask</strong><small>Computer vision · 2nd place</small></span><span aria-hidden="true" class="project-arrow">↗</span></button><button class="project-card" data-project="1" type="button"><img alt="" height="280" loading="lazy" src="assets/thumb-plate-pitch.webp" width="420"/><span class="project-card-text"><strong>Bundesliga Wrapped</strong><small>Sports AI · Hackathon</small></span><span aria-hidden="true" class="project-arrow">↗</span></button><button class="project-card" data-project="2" type="button"><img alt="" height="280" loading="lazy" src="assets/thumb-plate-embed.webp" width="420"/><span class="project-card-text"><strong>UNIVISOR</strong><small>RAG · Career guidance</small></span><span aria-hidden="true" class="project-arrow">↗</span></button><button class="project-card" data-project="3" type="button"><img alt="" height="280" loading="lazy" src="assets/thumb-plate-qr.webp" width="420"/><span class="project-card-text"><strong>QR Code Attendance</strong><small>Software · Attendance</small></span><span aria-hidden="true" class="project-arrow">↗</span></button><button class="project-card" data-project="4" type="button"><img alt="" height="280" loading="lazy" src="assets/thumb-plate-bias.webp" width="420"/><span class="project-card-text"><strong>Dyslexia Screening</strong><small>AI · Workshop demo</small></span><span aria-hidden="true" class="project-arrow">↗</span></button></div></div><div class="project-detail"><button class="project-back" type="button">← All projects</button><p class="work-note">The illustrations are interactive; only the Spot the Mask chart shows measured results.</p><div class="carousel" data-carousel="">
+<div class="cx-track">
+<article class="plate">
+<div class="plate-art">
+<canvas aria-label="Spot the Mask log loss by version: 0.040, 0.039, 0.036, then 0.014. Lower is better." id="plate-loss" role="img"></canvas>
+</div>
+<div class="plate-label">
+<p class="year">2026</p>
+<h3>Spot the Mask</h3>
+<p>Tells you if someone is wearing a mask. Second place in a Zindi contest run by the CMU-Africa Data Science Club. Log loss went from 0.040 to 0.014.</p>
+<p class="medium">PyTorch, torchvision, scikit-learn</p>
+<p class="note">Real numbers. Slide along the curve.</p>
+<p class="links"><a href="https://github.com/ibran-el/spot-the-mask">Source code</a></p>
+</div>
+</article>
+<article class="plate">
+<div class="plate-art">
+<canvas aria-label="Drawing of a football pitch where passes between eleven players form a network." id="plate-pitch" role="img"></canvas>
+</div>
+<div class="plate-label">
+<p class="year">2026</p>
+<h3>Bundesliga Wrapped</h3>
+<p>A season recap for Bundesliga fans, plus a mode where you play manager. Made for the AWS Sports AI Hackathon at CMU-Africa.</p>
+<p class="medium">React, Vite, AWS Amplify, API Gateway, Lambda (Python), S3, Amazon Bedrock</p>
+<p class="note">No live demo. Point at a player.</p>
+<p class="links"><a href="https://github.com/ibran-el/aws_bundesliga_wrap">Source code</a></p>
+</div>
+</article>
+<article class="plate">
+<div class="plate-art">
+<canvas aria-label="Drawing of text passages as clustered points, with a moving question linked to its five nearest." id="plate-embed" role="img"></canvas>
+</div>
+<div class="plate-label">
+<p class="year">2024</p>
+<h3>Univisor</h3>
+<p>A Telegram bot for questions about university admission in Tanzania. It answers from the official guidebooks. Presented at Westerwelle Startup Haus.</p>
+<p class="medium">Python, LangChain, Groq (Llama 3), Eden AI embeddings, Google Sheets, Telegram</p>
+<p class="note">Your pointer is the question.</p>
+<p class="links"><a href="https://github.com/ibran-el/univisor">Source code</a> <a href="https://github.com/ibran-el/univiz">Earlier web version</a></p>
+</div>
+</article>
+<article class="plate">
+<div class="plate-art">
+<canvas aria-label="Drawing of a QR code being scanned and stamped Present." id="plate-qr" role="img"></canvas>
+</div>
+<div class="plate-label">
+<p class="year">2024</p>
+<h3>QR Code Attendance</h3>
+<p>Scan a student's QR code and they're marked present. Built to replace paper attendance sheets.</p>
+<p class="medium">Python, Flask, SQLite, html5-qrcode, pdfkit</p>
+<p class="note">Watch it get stamped.</p>
+<p class="links"><a href="https://github.com/ibran-el/aaas_qr">Source code</a></p>
+</div>
+</article>
+<article class="plate" data-tab="Dyslexia screening">
+<div class="plate-art">
+<canvas aria-label="Drawing of two score distributions that move closer when bias mitigation is applied." id="plate-bias" role="img"></canvas>
+</div>
+<div class="plate-label">
+<p class="year">2025</p>
+<h3>Hybrid AI Dyslexia Screening Assistant</h3>
+<p>A DevFest Arusha 2025 workshop demo. Two models, one with bias mitigation, and Gemini to explain the result. The data is synthetic, so don't screen anyone with it.</p>
+<p class="medium">scikit-learn, Streamlit, Gemini API</p>
+<p class="note">Press the button and the second group catches up.</p>
+<p><button aria-pressed="false" class="toggle" data-bias-toggle="" type="button">Apply bias mitigation</button></p>
+<p class="links"><a href="https://github.com/ibran-el/gdg">Source code</a></p>
+</div>
+</article>
+</div>
+</div></div>
+<div class="pc-extra-detail" hidden=""><button class="project-back extra-back" type="button">← All projects</button><div class="pc-extra-content"></div></div><details class="more-projects"><summary>More things I worked on</summary><h3 class="sr-only" id="also-title">More things I worked on</h3><dl aria-labelledby="also-title" class="ledger">
+<div data-extra="0"><dt>2026</dt><dd><p class="title">Remote low-latency robot teleoperation</p><p>My CMU capstone work on ROS 2 simulation, software integration and an operator dashboard for YAM robotic arms, including video display and latency measurements.</p></dd></div>
+<div data-extra="1"><dt>2026</dt><dd><p class="title">Precision Retention</p><p>A GCI World course project using churn prediction and revenue-based customer ranking. An analysis of 100,000 customer records and a proposed randomized pilot.</p></dd></div>
+<div data-extra="2">
+<dt>2025</dt>
+<dd>
+<p class="title">MangoMeter</p>
+<p>Energy monitoring with ESP32 sensors and a live dashboard. Co-built and deployed; my co-creator expanded it to three active sites after handoff.</p>
+</dd>
+</div>
+<div data-extra="3">
+<dt>2024 to 2025</dt>
+<dd>
+<p class="title">Computer Vision Class Monitor</p>
+<p>Estimates how engaged a classroom is from body pose. OpenCV and YOLOv8.</p>
+</dd>
+</div>
+<div data-extra="4">
+<dt>2025</dt>
+<dd>
+<p class="title">Code-switching in African social media</p>
+<p>Four of us went through 140,000 tweets from the AfriSenti benchmark. I took Swahili. Switching languages follows the topic.</p>
+</dd>
+</div>
+<div data-extra="5">
+<dt>2026</dt>
+<dd>
+<p class="title">Cross-city transfer in land surface temperature reconstruction</p>
+<p>Why a land surface temperature model fails in a new city. ECOSTRESS and Landsat data.</p>
+</dd>
+</div>
+</dl></details></div></div></div></div><div class="pc-taskbar"><span aria-hidden="true" class="pc-start"><i></i><i></i><i></i><i></i></span><button aria-label="Toggle Projects window" class="pc-task-app" data-pc-action="task" type="button"><span aria-hidden="true" class="folder-icon small"></span><span>Projects</span></button><span aria-hidden="true" class="pc-status">●   ▰</span></div></div></div>
+</div>
+</section>
+<section aria-labelledby="research-title" class="research study-stage research-stage" id="research">
+<div class="wrap portal-wrap"><div aria-hidden="true" class="object-bridge notebook-bridge"><img alt="" class="bridge-leaf bridge-left" src="assets/layers/research-left.webp"/><img alt="" class="bridge-leaf bridge-right" src="assets/layers/research-right.webp"/></div>
+<div class="open-folio portal-surface research-notebook"><div class="folio-left"><div aria-hidden="true" class="notebook-impression impression-left"></div><div aria-hidden="true" class="research-cover-face"></div><div class="section-heading"><span class="notebook-date">Research notes · 2026</span><h2 id="research-title">Research</h2>
+<p class="section-lede">Look at that! Questions I've spent a rather unreasonable amount of time thinking about. Some have made their way into papers.</p></div><div class="notebook-scribble"><p>Heart sounds + noise</p><p>942 patients · 5 patient-level folds</p><p>Aggregation changes the story.</p></div><img alt="" class="heart-detail" loading="lazy" src="assets/study-heart.png"/><p class="notebook-margin">↳ Check the metric before trusting the result.</p></div><div class="folio-right"><div aria-hidden="true" class="notebook-impression impression-right"></div>
+<p class="notebook-tab">Papers &amp; experiments</p><dl class="ledger">
+<div>
+<dt><span>2026</span><span>arXiv:2609.37161</span></dt>
+<dd>
+<p class="title"><a href="https://arxiv.org/abs/2609.37161">The Vote Hides the Failure: Aggregation Choice and Noise Robustness in Heart Murmur Detection</a></p>
+<p class="by">Nicholaus Dismas Ladislaus, Olatunji Damilare Emmanuel, Samuel Chol Buol. First author. Accepted at a NeurIPS workshop (non-archival).</p>
+<details class="paper-details" open=""><summary>Notes</summary><p>Two murmur detection pipelines, tested under controlled noise. Aggregation rules and metric choice change the conclusions.</p></details></dd>
+</div>
+<div>
+<dt><span>2026</span><span>arXiv:2606.02375</span></dt>
+<dd>
+<p class="title"><a href="https://arxiv.org/abs/2606.02375">WAXAL-NET: Finetuned Edge ASR Across 19 African Languages</a></p>
+<p class="by">Co-author. arXiv preprint.</p>
+<details class="paper-details" open=""><summary>Notes</summary><p>Fine-tuned edge ASR across 19 African languages.</p></details></dd>
+</div>
+<div>
+<dt><span>2026</span><span>APPEEC</span></dt>
+<dd>
+<p class="title">Technical Simulation of a Solar-Diesel-LFP Microgrid for an E-Moto Battery Swap Station: Classical Dispatch and Inventory-Aware Charging Control</p>
+<p class="by">2026 IEEE PES 18th Asia-Pacific Power and Energy Engineering Conference. Second author.</p>
+</dd>
+</div>
+</dl>
+</div></div>
+</div>
+</section>
+<section aria-labelledby="art-title" class="creative-corner study-stage art-stage" id="art">
+<div class="wrap portal-wrap"><img alt="" class="object-bridge" decoding="async" src="assets/layers/art.webp"/><div class="open-folio sketch-folio portal-surface"><div class="folio-left"><h2 id="art-title">Art</h2><p class="section-lede">A few things from my sketchbook, when I get around to sharing them.</p><p>I also like making interactive drawings. Some are tucked into my projects.</p><a class="paper-link" href="#work">See the interactive drawings ↗</a></div><div class="folio-right sketch-gallery" id="art-gallery"><div class="empty-sketch"><span aria-hidden="true">✎</span><p>Nothing in the sketchbook just yet.</p></div><!-- Add original artwork here, following README.md. --></div></div></div>
+</section>
+<section aria-labelledby="writing-title" class="study-stage writing-stage" id="writing">
+<div class="wrap writing-desk portal-wrap feed-desk"><div class="letter-paper feed-sheet"><div class="feed-page-number" aria-hidden="true">01</div><div class="feed-copy"><h2 id="writing-title">Blog</h2><p class="section-lede">Occasional thoughts on things I find interesting enough to write about.</p><p class="letter-heading">From the writing desk</p><div class="recent-posts" id="recent-posts"><!-- recent-posts:start --><p>Nothing here yet.</p><!-- recent-posts:end --></div><a class="paper-link" href="/blog/">Open the blog ↗</a></div><div class="feed-impression" aria-hidden="true"></div></div></div>
+</section>
+<section aria-labelledby="contact-title" class="contact study-stage contact-stage" id="contact"><div class="wrap portal-wrap mail-stage"><div class="mail-rig"><div class="mail-face"><div aria-hidden="true" class="mail-back"></div><div class="letter-paper mail-letter"><h2 id="contact-title">Contact</h2><p class="section-lede">Have something interesting in mind? Feel free to write to me.</p><p class="letter-heading">Find me here.</p><div class="contact-links"><a href="mailto:niladislaus@gmail.com">niladislaus@gmail.com</a><a href="mailto:eladisla@andrew.cmu.edu">eladisla@andrew.cmu.edu</a><a href="https://github.com/ibran-el">GitHub ↗</a><a href="https://www.linkedin.com/in/niladislaus">LinkedIn ↗</a></div></div><div aria-hidden="true" class="mail-pocket"></div><div aria-hidden="true" class="mail-flap"><div class="mail-flap-front"></div><div class="mail-flap-back"></div></div><div aria-hidden="true" class="mail-wax"></div></div></div></div></section>
+<section aria-labelledby="background-title" class="background study-stage about-stage" id="background">
+<div class="wrap portal-wrap"><img alt="" class="object-bridge" decoding="async" src="assets/layers/background.webp"/>
+<div class="open-folio about-folio portal-surface"><div class="folio-left"><div class="section-heading"><h2 id="background-title">About</h2>
+</div><img alt="" class="shelf-detail" loading="lazy" src="assets/study-shelf.webp"/></div><div class="folio-right"><h3 class="about-short">The short version</h3><p class="section-lede">I'm from Tanzania and recently finished my master's at Carnegie Mellon. My interests are admittedly all over the place. I like biology, computers and figuring out how things work.</p><p class="section-lede">Sometimes that turns into research. Other times, it's a little piece of software, a random sketch, music, a story or some other form of artistic expression. We'll leave those for another time.</p>
+<h3 class="sub" id="edu-title">Education</h3>
+<dl aria-labelledby="edu-title" class="ledger">
+<div>
+<dt>Aug 2025 to Dec 2026</dt>
+<dd>
+<p class="title">MSc Engineering Artificial Intelligence</p>
+<p>Carnegie Mellon University Africa. Graduated. Commencement is in May 2027.</p>
+</dd>
+</div>
+<div>
+<dt>2020 to 2023</dt>
+<dd>
+<p class="title">BSc Computer Science</p>
+<p>Arusha Technical College.</p>
+</dd>
+</div>
+</dl>
+<details class="background-details"><summary>More on my background <span>Experience, talks, competitions and tools</span></summary>
+<h3 class="sub" id="exp-title">Research and teaching</h3>
+<dl aria-labelledby="exp-title" class="ledger">
+<div>
+<dt>2026</dt>
+<dd>
+<p class="title">Data and Model Analyst, researcher</p>
+<p>Carnegie Mellon University. Did the heart murmur study above, with mentoring from research associates. Helped collect heart sound, ECG and echo recordings for a dataset of 40+ patients.</p>
+</dd>
+</div>
+<div>
+<dt>2026</dt>
+<dd>
+<p class="title">Graduate Teaching Assistant, Agentic AI Foundations and Applications</p>
+<p>CMU-Africa. Ran coding labs and helped students one on one. Co-coached six capstone teams with another TA.</p>
+</dd>
+</div>
+<div>
+<dt>2023 to 2025</dt>
+<dd>
+<p class="title">Technical Projects Lead, Computer Science and STEM Instructor</p>
+<p>Africacademy Arusha Science. Co-designed a project-based curriculum with a Fulbright specialist. Taught 3D printing and ESP32. Advised the team that won Technology and Computer Science at Young Scientist Tanzania 2025.</p>
+</dd>
+</div>
+<div>
+<dt>2023</dt>
+<dd>
+<p class="title">Instructor, Arusha Institute of Technology</p>
+<p>Wrote a seven-month computer literacy and programming course from scratch. 50+ students.</p>
+</dd>
+</div>
+<div>
+<dt>2023</dt>
+<dd>
+<p class="title">Instructor, White Dove College</p>
+<p>Wrote and taught a computer literacy and programming course for a newly opened college. Up to 40 students, two months.</p>
+</dd>
+</div>
+</dl>
+<h3 class="sub" id="other-title">Other</h3>
+<dl aria-labelledby="other-title" class="ledger">
+<div><dt>Competitions</dt><dd><p>Top 10, AI4EAC Climate and Health Risk Prediction Challenge on Zindi. 2nd place, Spot the Mask Challenge (CMU edition).</p></dd></div>
+<div><dt>Talks</dt><dd><p>Google Developer Group Arusha, Build with AI, 2024 and 2025.</p></dd></div>
+<div><dt>Programs</dt><dd><p>Westerwelle Startup Haus Digitalent 2.0, Software Development Track. Graduated 2024 to 2025.</p></dd></div>
+<div><dt>Memberships</dt><dd><p>IEEE CMU-Africa Chapter, CMU-Africa Research Club, AWS CMU Club, CMU-Africa Data Science Club.</p></dd></div>
+<div><dt>Interested in</dt><dd><p>Computer vision, AI for healthcare, biology, robotics and Earth observation.</p></dd></div>
+</dl>
+<h3 class="sub" id="tools-title">Tools</h3>
+<dl aria-labelledby="tools-title" class="ledger">
+<div><dt>AI and data</dt><dd><p>PyTorch, scikit-learn, LangChain, FAISS, NumPy, pandas, computer vision</p></dd></div>
+<div><dt>Software</dt><dd><p>Python, PHP, Java, JavaScript, SQL (PostgreSQL, MySQL), Django, Flask, React, MongoDB, Git, Docker</p></dd></div>
+<div><dt>Cloud</dt><dd><p>AWS Lambda, API Gateway, Amplify, S3 and Bedrock. Render.</p></dd></div>
+<div><dt>Hardware and design</dt><dd><p>Fusion 360, Blender, 3D printing, Arduino, Raspberry Pi, ESP32</p></dd></div>
+</dl>
+</details>
+</div></div>
+</div>
+</section>
+</main>
+<footer class="foot">
+<div class="wrap">
+<p>© 2026 Nicholaus Ladislaus</p>
+</div>
+</footer>
+<script id="scene-geometry" type="application/json">{"background": {"x": 0.5980861244019139, "y": 0.10011641443538999, "w": 0.08732057416267942, "h": 0.18626309662398138, "depth": 0.2, "ratio": 0.9125}, "writing": {"x": 0.09629186602870814, "y": 0.4167636786961583, "w": 0.20992822966507177, "h": 0.259604190919674, "depth": 0.8, "ratio": 1.5739910313901346}, "work": {"x": 0.3450956937799043, "y": 0.3469150174621653, "w": 0.27631578947368424, "h": 0.36554132712456344, "depth": 0.9, "ratio": 1.4713375796178343, "screen": [[0.03584415584415573, 0.062194849934323115], [0.7379393939393939, 0.062194849934323115], [0.7777489177489176, 0.6689385114872737], [0.06479653679653663, 0.711517014052393]]}, "research": {"x": 0.12320574162679426, "y": 0.6367869615832363, "w": 0.31519138755980863, "h": 0.22933643771827705, "depth": 1.0, "ratio": 2.6751269035532994}, "art": {"x": 0.6034688995215312, "y": 0.5844004656577415, "w": 0.2326555023923445, "h": 0.21187427240977882, "depth": 1.0, "ratio": 2.1373626373626373}, "contact": {"x": 0.8181818181818182, "y": 0.6519208381839348, "w": 0.1519138755980861, "h": 0.1408614668218859, "depth": 1.0, "ratio": 2.0991735537190084}, "lamp": {"x": 0.7972488038277512, "y": 0.15948777648428406, "w": 0.19138755980861244, "h": 0.4935972060535506, "depth": 0.45, "ratio": 0.7547169811320755}, "mug": {"x": 0.5879186602870813, "y": 0.509895227008149, "w": 0.07834928229665072, "h": 0.11292200232828871, "depth": 0.7, "ratio": 1.3505154639175259}, "foreground": {"x": 0.4461722488038278, "y": 0.7788125727590222, "w": 0.4431818181818182, "h": 0.22118742724097787, "depth": 1.4, "ratio": 3.9}}</script></body>
 </html>

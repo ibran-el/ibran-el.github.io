@@ -1383,15 +1383,3 @@ body { isolation: isolate; }
 .room-link.lamp-link > .room-badge {background:#29231ee8;color:#ffe4af;border-color:#efc27c;}
 @media (max-width:780px) {.room-scene {box-shadow:0 12px 32px #0004;} .room-render{transform:none;}}
 @media (prefers-reduced-motion:reduce) {.room-render{transform:none;transition:none;} .room-lamp-glow{transition:none;}}
-
-/* Room depth (assets/room-depth.js). The canvas sits over the picture once it has a first
-   frame; the picture stays underneath as the fallback. */
-.room-gl {position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0;opacity:0;pointer-events:none;transition:opacity .25s ease,filter .45s ease;}
-.room-scene.gl-on .room-gl {opacity:1;}
-.room-scene.gl-on .room-render {transform:none;transition:none;}
-.room-scene.gl-ready .room-render {visibility:hidden;}
-:root[data-theme="day"] .room-gl {filter:brightness(1.16) saturate(.85) contrast(.94);}
-.room-scene .room-badge {transition:opacity .2s ease;}
-.room-scene.diving .room-badge, .room-scene.waking .room-badge {opacity:0;}
-.room-scene.diving .room-link {pointer-events:none;}
-@media (prefers-reduced-motion:reduce) {.room-gl {display:none;}}

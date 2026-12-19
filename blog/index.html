@@ -18,27 +18,14 @@
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/study.css">
   <script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('nic-theme')==='day'?'day':'night'}catch(e){}</script>
   <script src="/assets/workspace.js" defer></script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
 
-  <header class="top">
-    <div class="wrap top-inner">
-      <a class="mark" href="/">Nic <span>/ Emrys</span></a>
-      <nav aria-label="Main">
-        <a href="/">Home</a>
-        <a href="/#work">Projects</a>
-        <a href="/#research">Research</a>
-        <a href="/#background">Background</a>
-        <a href="/blog/" aria-current="page">Blog</a>
-        <a href="/#art">Sketchbook</a>
-        <a href="/#contact">Contact</a>
-      </nav>
-      <button type="button" class="theme-switch" data-theme-toggle aria-label="Switch to day mode" aria-pressed="false"><span aria-hidden="true" class="theme-icon">☾</span><span class="theme-label">Night</span></button>
-    </div>
-  </header>
+  <header class="top study-top"><div class="wrap top-inner"><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-nav"><span aria-hidden="true">☰</span> Menu</button><span class="mobile-brand">Nicholaus</span><nav id="primary-nav" aria-label="Main"><a href="/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11 12 3l9 8M5 10v11h5v-7h4v7h5V10"/></svg><span>Home</span></a><a href="/#work"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-5 9 5-9 5-9-5Zm0 5 9 5 9-5M3 17l9 5 9-5"/></svg><span>Projects</span></a><a href="/#research"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6C8 3 4 3 2 4v15c4-1 7 0 10 2 3-2 6-3 10-2V4c-2-1-6-1-10 2Zm0 0v15"/></svg><span>Research</span></a><a href="/#art"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v16H3zM3 16l5-5 4 4 4-6 5 6M8 8h.01"/></svg><span>Art</span></a><a href="/blog/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3h13l3 3v15H4zM8 9h8M8 13h8M8 17h5"/></svg><span>Blog</span></a><a href="/#contact"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 5h20v14H2zM2 6l10 7 10-7"/></svg><span>Contact</span></a><a href="/#background"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10ZM3 22v-3a9 9 0 0 1 18 0v3"/></svg><span>About</span></a></nav><button type="button" class="theme-switch" data-theme-toggle aria-label="Switch to day mode" aria-pressed="false"><span aria-hidden="true" class="theme-icon">☾</span><span class="theme-label">Night</span></button></div></header>
 
   <main id="content">
     <div class="wrap blog-page">
