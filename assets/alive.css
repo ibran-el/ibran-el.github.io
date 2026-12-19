@@ -1,0 +1,51 @@
+/* The room, alive. Companion to assets/alive.js. Added after study.css and layers.css. */
+
+/* The page-wide aurora ribbons are gone. The canvas keeps running because the laptop screen mirrors it. */
+.living-study #backdrop,.layered-ready .living-study #backdrop{visibility:hidden!important}
+
+/* The light switch stays in the bar on every view. The lamp in the room still works too. */
+.living-study[data-view="top"] .study-top .theme-switch{display:inline-flex}
+
+/* The hover labels of objects near the right edge no longer widen the page on phones. */
+.living-study,.living-study .study-room{overflow-x:clip}
+
+/* Clicking the empty space around an open object closes it. */
+.living-study[data-view]:not([data-view="top"]) main{cursor:zoom-out}
+.living-study .pc-shell,.living-study .research-notebook,.living-study .sketch-folio,.living-study .feed-sheet,.living-study .mail-rig,.living-study .about-folio{cursor:auto}
+
+/* Ambient sway and mouse look move every object by its own depth, on top of the pointer parallax. */
+.scene-prop{transform:translate(calc((var(--parallax-x,0px) + var(--sway-x,0px) + var(--look-x,0px))*var(--depth)),calc((var(--parallax-y,0px) + var(--sway-y,0px) + var(--look-y,0px))*var(--depth)))}
+
+/* Objects that sway past the edge of the picture are cut off at the edge, not spilled onto the page below. */
+.layered-ready .scene-world{overflow:hidden}
+
+/* Layers added by alive.js. Their place in the stack is what lets nearer objects hide them. */
+.alive-layer{position:absolute;pointer-events:none;display:block;transition:opacity .45s ease;
+  transform:translate(calc((var(--parallax-x,0px) + var(--sway-x,0px) + var(--look-x,0px))*var(--d,0)),calc((var(--parallax-y,0px) + var(--sway-y,0px) + var(--look-y,0px))*var(--d,0)));will-change:transform}
+.alive-dust{left:0;top:0;width:100%;height:100%}
+.alive-mid{z-index:1}
+.alive-near{z-index:4}
+.alive-sky{left:0;top:0;width:53.83%;height:52.39%;mix-blend-mode:screen}
+:root[data-theme="day"] .alive-dust{opacity:.7}
+:root[data-theme="day"] .alive-sky{opacity:.6}
+
+/* Lamp, candle and radio flicker. Opacity only, so the browser animates it without redrawing the picture. */
+.alive-glow{position:absolute;pointer-events:none;mix-blend-mode:screen;aspect-ratio:1;transition:opacity .45s ease;
+  transform:translate(calc(-50% + (var(--parallax-x,0px) + var(--sway-x,0px) + var(--look-x,0px))*var(--d,0)),calc(-50% + (var(--parallax-y,0px) + var(--sway-y,0px) + var(--look-y,0px))*var(--d,0)))}
+.alive-glow>i{display:block;width:100%;height:100%;border-radius:50%}
+.alive-lamp{left:85.95%;top:33.88%;width:26%;z-index:2;--d:.45}
+.alive-lamp>i{background:radial-gradient(closest-side,#ffe6a870 0%,#ffbc5a3c 30%,#ff8e3216 58%,#0000 80%);animation:alive-flick-a 3.7s linear infinite}
+.alive-jar{left:77.66%;top:23.53%;width:7%;--d:0}
+.alive-jar>i{background:radial-gradient(closest-side,#ffe9b0b0 0%,#ffc55c58 34%,#ff962818 62%,#0000 82%);animation:alive-flick-b 1.9s linear infinite}
+.alive-dial{left:83.64%;top:53.88%;width:3.6%;--d:0}
+.alive-dial>i{background:radial-gradient(closest-side,#ffd08a90 0%,#ff9a3a34 45%,#0000 80%);animation:alive-flick-b 2.6s linear infinite reverse}
+.alive-spill{left:84%;top:38%;width:40%;aspect-ratio:1.1;--d:0}
+.alive-spill>i{border-radius:50%;background:radial-gradient(closest-side,#ffb04a30 0%,#ff903212 55%,#0000 100%);animation:alive-breathe 5.5s ease-in-out infinite alternate}
+:root[data-theme="day"] .alive-glow{opacity:.5}
+.scene-world.alive-off .alive-layer,.scene-world.alive-off .alive-glow{opacity:0}
+.scene-world.alive-off .alive-glow>i{animation-play-state:paused}
+@keyframes alive-flick-a{0%,100%{opacity:.82}8%{opacity:.96}14%{opacity:.7}23%{opacity:1}31%{opacity:.78}44%{opacity:.92}53%{opacity:.72}67%{opacity:.98}78%{opacity:.8}89%{opacity:.9}}
+@keyframes alive-flick-b{0%,100%{opacity:.7}11%{opacity:1}19%{opacity:.55}34%{opacity:.95}41%{opacity:.62}58%{opacity:1}73%{opacity:.6}86%{opacity:.88}}
+@keyframes alive-breathe{from{opacity:.5}to{opacity:1}}
+
+@media(prefers-reduced-motion:reduce){.alive-layer,.alive-glow{display:none!important}}
