@@ -19,6 +19,7 @@
   <script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('nic-theme')==='day'?'day':'night'}catch(e){}</script>
   <script src="assets/main.js" defer></script>
   <script src="assets/workspace.js" defer></script>
+  <script src="assets/room-depth.js" defer></script>
 </head>
 <body>
   <canvas id="backdrop" aria-hidden="true"></canvas>
@@ -69,7 +70,7 @@
         </div>
         <div class="room-block">
           <div class="room-caption"><span><span class="status-dot"></span> The workspace</span><span>Pick an object to explore.</span></div>
-          <div class="room-scene">
+          <div class="room-scene" data-depth="assets/workspace-depth.webp">
             <div class="room-atmosphere" aria-hidden="true"></div>
             <!-- Rendered room art; the links below are real, keyboard-accessible controls. -->
             <img class="room-illustration room-render" src="assets/workspace-night.webp" width="1536" height="1024" alt="A moonlit study with a coding laptop, open research notebook, bookshelves, handwritten notes, sketchbook and a warmly lit desk lamp." fetchpriority="high" decoding="async">
