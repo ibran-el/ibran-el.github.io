@@ -43,7 +43,7 @@ from pathlib import Path
 SITE = "https://ibran-el.github.io"
 AUTHOR = "Nicholaus Ladislaus"
 BLOG_TITLE = "Blog"
-BLOG_INTRO = "Whatever I feel like writing down."
+BLOG_INTRO = "Occasional thoughts on things I find interesting enough to write about."
 BLOG_DESCRIPTION = "Writing and diary entries by Nicholaus Ladislaus."
 MARKER = "<!-- built by _blog/build.py, edit the Markdown in _blog/posts instead -->"
 RESERVED = {"tag", "img", "feed"}
@@ -422,14 +422,17 @@ def nav(current):
     cur = ' aria-current="page"' if current else ""
     return f"""  <header class="top">
     <div class="wrap top-inner">
-      <a class="mark" href="/">{AUTHOR}</a>
+      <a class="mark" href="/">Nic <span>/ Emrys</span></a>
       <nav aria-label="Main">
+        <a href="/">Home</a>
         <a href="/#work">Projects</a>
         <a href="/#research">Research</a>
         <a href="/#background">Background</a>
         <a href="/blog/"{cur}>Blog</a>
+        <a href="/#art">Sketchbook</a>
         <a href="/#contact">Contact</a>
       </nav>
+      <button type="button" class="theme-switch" data-theme-toggle aria-label="Switch to day mode" aria-pressed="false"><span aria-hidden="true" class="theme-icon">☾</span><span class="theme-label">Night</span></button>
     </div>
   </header>"""
 
@@ -449,8 +452,7 @@ def page(title, description, path, main, *, current_nav=False, noindex=False, ki
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)}</title>
   <meta name="description" content="{esc_attr(description)}">
-{robots}  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0c14" media="(prefers-color-scheme: dark)">
+{robots}  <meta name="theme-color" content="#151e27">
   <meta property="og:type" content="{kind}">
   <meta property="og:title" content="{esc_attr(title)}">
   <meta property="og:description" content="{esc_attr(description)}">
@@ -462,12 +464,10 @@ def page(title, description, path, main, *, current_nav=False, noindex=False, ki
   <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
   <link rel="preload" href="/assets/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/style.css">
-  <script>document.documentElement.classList.add('js');</script>
-  <script src="/assets/main.js" defer></script>
+  <script>document.documentElement.classList.add('js');try{{document.documentElement.dataset.theme=localStorage.getItem('nic-theme')==='day'?'day':'night'}}catch(e){{}}</script>
+  <script src="/assets/workspace.js" defer></script>
 </head>
 <body>
-  <canvas id="backdrop" aria-hidden="true"></canvas>
-  <canvas id="bubbles" aria-hidden="true"></canvas>
   <a class="skip" href="#content">Skip to content</a>
 
 {nav(current_nav)}

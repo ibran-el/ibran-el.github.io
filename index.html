@@ -4,12 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Nicholaus Ladislaus</title>
-  <meta name="description" content="Nicholaus Ladislaus builds AI and draws. Projects and papers.">
-  <meta name="theme-color" content="#f7f8fa" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#0b0c14" media="(prefers-color-scheme: dark)">
+  <meta name="description" content="A personal site by Nicholaus Ladislaus (Nic / Emrys): projects, research, drawings and occasional writing.">
+  <meta name="theme-color" content="#151e27">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Nicholaus Ladislaus">
-  <meta property="og:description" content="Nicholaus Ladislaus builds AI and draws. Projects and papers.">
+  <meta property="og:description" content="A personal site by Nicholaus Ladislaus (Nic / Emrys): projects, research, drawings and occasional writing.">
   <meta property="og:url" content="https://ibran-el.github.io/">
   <link rel="canonical" href="https://ibran-el.github.io/">
   <link rel="icon" href="favicon.ico" sizes="32x32">
@@ -17,51 +16,88 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
   <link rel="preload" href="assets/fonts/syne-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/style.css">
-  <script>document.documentElement.classList.add('js');</script>
+  <script>document.documentElement.classList.add('js');try{document.documentElement.dataset.theme=localStorage.getItem('nic-theme')==='day'?'day':'night'}catch(e){}</script>
   <script src="assets/main.js" defer></script>
+  <script src="assets/workspace.js" defer></script>
 </head>
 <body>
   <canvas id="backdrop" aria-hidden="true"></canvas>
   <canvas id="bubbles" aria-hidden="true"></canvas>
-  <a class="skip" href="#work">Skip to projects</a>
+  <a class="skip" href="#content">Skip to content</a>
 
   <header class="top">
     <div class="wrap top-inner">
-      <a class="mark" href="#top">Nicholaus Ladislaus</a>
+      <a class="mark" href="#top">Nic <span>/ Emrys</span></a>
       <nav aria-label="Main">
+        <a href="#top">Home</a>
         <a href="#work">Projects</a>
         <a href="#research">Research</a>
         <a href="#background">Background</a>
         <a href="/blog/">Blog</a>
+        <a href="#art">Sketchbook</a>
         <a href="#contact">Contact</a>
       </nav>
+      <button type="button" class="theme-switch" data-theme-toggle aria-label="Switch to day mode" aria-pressed="false"><span aria-hidden="true" class="theme-icon">☾</span><span class="theme-label">Night</span></button>
     </div>
   </header>
 
-  <main>
-    <section class="hero" id="top">
-      <div class="wrap">
-        <h1 class="hero-title"><span>Nicholaus</span> <span>Ladislaus</span></h1>
-        <canvas id="hero-canvas" aria-hidden="true"></canvas>
-        <div class="hero-foot">
-          <p class="tagline">I build AI and I draw.</p>
-          <p class="note">Poke the name.</p>
-        </div>
-      </div>
-    </section>
+  <main id="content">
+    <section class="hero workspace-hero" id="top" aria-labelledby="welcome">
+      <div class="wrap hero-layout">
+        <div class="welcome">
+          <div class="signature">
+            <div class="signature-name">
+              <span class="hero-title signature-fallback" aria-label="Nicholaus Ladislaus"><span>Nicholaus</span><span>Ladislaus</span></span>
+              <canvas id="hero-canvas" aria-hidden="true"></canvas>
+            </div>
+            <div class="signature-controls"><span class="signature-note">Poke the name.</span><button class="name-replay" type="button" aria-label="Replay name animation">↻ Replay</button></div>
+          </div>
+          <div class="welcome-heading">
+          <p class="eyebrow"><span class="status-dot"></span> A little corner of the internet</p>
+          <h1 id="welcome">Hey, I'm Nic.</h1>
+          <p class="alias">They also call me Emrys.</p>
+          </div>
+          <div class="welcome-story">
+          <p>I studied computer science, wandered into AI engineering, and somehow ended up working with heart sounds, satellite images and a bit of robotics.</p>
+          <p>This is where I keep some of the things I've worked on. Sort of my man cave? Just kidding!</p>
+          <div class="welcome-actions">
+            <a class="action-main" href="#work">Explore my work <span aria-hidden="true">↘</span></a>
+            <a class="action-text" href="#background">A bit about me</a>
+          </div>
+          </div>
 
-    <section class="intro">
-      <div class="wrap">
-        <div class="glass">
-        <p>Heart murmurs and African languages are in my papers. I was top ten in the AI4EAC climate and health risk challenge on Zindi.</p>
+        </div>
+        <div class="room-block">
+          <div class="room-caption"><span><span class="status-dot"></span> The workspace</span><span>Pick an object to explore.</span></div>
+          <div class="room-scene">
+            <div class="room-atmosphere" aria-hidden="true"></div>
+            <!-- Rendered room art; the links below are real, keyboard-accessible controls. -->
+            <img class="room-illustration room-render" src="assets/workspace-night.webp" width="1536" height="1024" alt="A moonlit study with a coding laptop, open research notebook, bookshelves, handwritten notes, sketchbook and a warmly lit desk lamp." fetchpriority="high" decoding="async">
+            <div class="room-lamp-glow" aria-hidden="true"></div>
+            <a class="room-link research-link" style="--x:26%;--y:73%;--hit-w:35%;--hit-h:20%" href="#research" aria-label="Research, open notebook"><span class="room-badge"><span aria-hidden="true">↗</span> Research</span></a>
+            <a class="room-link projects-link" style="--x:46%;--y:54%;--hit-w:25%;--hit-h:24%" href="#work" aria-label="Projects, laptop"><span class="room-badge"><span aria-hidden="true">↗</span> Projects</span></a>
+            <a class="room-link background-link" style="--x:65%;--y:24%;--hit-w:28%;--hit-h:23%" href="#background" aria-label="Background, bookshelf"><span class="room-badge"><span aria-hidden="true">↗</span> Background</span></a>
+            <a class="room-link writing-link" style="--x:63%;--y:76%;--hit-w:22%;--hit-h:13%" href="/blog/" aria-label="Writing, loose notes"><span class="room-badge"><span aria-hidden="true">↗</span> Writing</span></a>
+            <a class="room-link art-link" style="--x:80%;--y:64%;--hit-w:20%;--hit-h:20%" href="#art" aria-label="Sketchbook"><span class="room-badge"><span aria-hidden="true">↗</span> Sketchbook</span></a>
+            <button type="button" class="room-link lamp-link" style="--x:84%;--y:35%;--hit-w:18%;--hit-h:17%" data-theme-toggle aria-label="Switch to day mode" aria-pressed="false"><span class="room-badge"><span aria-hidden="true">☼</span> Light</span></button>
+          </div>
+          <nav class="room-index" aria-label="Workspace quick links">
+            <a href="#work"><span aria-hidden="true">⌘</span> Projects</a>
+            <a href="#research"><span aria-hidden="true">▤</span> Research</a>
+            <a href="#background"><span aria-hidden="true">◫</span> Background</a>
+            <a href="/blog/"><span aria-hidden="true">✎</span> Writing</a>
+            <a href="#art"><span aria-hidden="true">✳</span> Sketchbook</a>
+            <a href="#contact"><span aria-hidden="true">↗</span> Contact</a>
+          </nav>
         </div>
       </div>
     </section>
 
     <section class="work" id="work" aria-labelledby="work-title">
       <div class="wrap">
-        <h2 id="work-title">Projects</h2>
-        <p class="work-note glass">The drawings are mine, not screenshots.</p>
+        <div class="section-heading"><span class="section-index">01 / The desk</span><h2 id="work-title">Projects</h2>
+        <p class="section-lede">And here we have things I've built, things I've helped build, and a few experiments that grew into something more than just ideas.</p></div>
+        <p class="work-note">The illustrations are interactive; only the Spot the Mask chart shows measured results.</p>
 
         <div class="carousel" data-carousel>
         <div class="cx-track">
@@ -174,7 +210,8 @@
 
     <section class="research" id="research" aria-labelledby="research-title">
       <div class="wrap">
-        <h2 id="research-title">Research</h2>
+        <div class="section-heading"><span class="section-index">02 / The notebook</span><h2 id="research-title">Research</h2>
+        <p class="section-lede">Look at that! Questions I've spent a rather unreasonable amount of time thinking about. Some have made their way into papers.</p></div>
         <dl class="ledger">
           <div>
             <dt><span>2026</span><span>arXiv:2609.37161</span></dt>
@@ -205,7 +242,9 @@
 
     <section class="background" id="background" aria-labelledby="background-title">
       <div class="wrap">
-        <h2 id="background-title">Background</h2>
+        <div class="section-heading"><span class="section-index">03 / The bookshelf</span><h2 id="background-title">A bit about me</h2>
+        <p class="section-lede">I'm from Tanzania and recently finished my master's at Carnegie Mellon. My interests are admittedly all over the place. I like biology, computers and figuring out how things work.</p>
+        <p class="section-lede">Sometimes that turns into research. Other times, it's a little piece of software, a random sketch, music, a story or some other form of artistic expression. We'll leave those for another time.</p></div>
 
         <h3 class="sub" id="edu-title">Education</h3>
         <dl class="ledger" aria-labelledby="edu-title">
@@ -225,6 +264,7 @@
           </div>
         </dl>
 
+        <details class="background-details"><summary>More on my background <span>Experience, talks, competitions and tools</span></summary>
         <h3 class="sub" id="exp-title">Research and teaching</h3>
         <dl class="ledger" aria-labelledby="exp-title">
           <div>
@@ -280,17 +320,36 @@
           <div><dt>Cloud</dt><dd><p>AWS Lambda, API Gateway, Amplify, S3 and Bedrock. Render.</p></dd></div>
           <div><dt>Hardware and design</dt><dd><p>Fusion 360, Blender, 3D printing, Arduino, Raspberry Pi, ESP32</p></dd></div>
         </dl>
+        </details>
+      </div>
+    </section>
+
+    <section class="creative-corner" id="art" aria-labelledby="art-title">
+      <div class="wrap corner-grid">
+        <div class="corner-panel paper-note">
+          <span class="section-index">04 / The sketchbook</span>
+          <h2 id="art-title">Sketchbook</h2>
+          <p>Some of the drawings are tucked into the projects above. I'll leave a few more here when I get around to it.</p>
+          <a class="corner-link" href="#work">See the interactive drawings <span aria-hidden="true">↗</span></a>
+          <!-- Add original artwork here. See README.md. -->
+        </div>
+        <div class="corner-panel writing-note" id="writing">
+          <span class="section-index">05 / The loose notes</span>
+          <h2>Writing</h2>
+          <p>Occasional thoughts on things I find interesting enough to write about.</p>
+          <a class="corner-link" href="/blog/">Open the blog <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="wrap">
-        <h2 id="contact-title">Contact</h2>
+        <span class="section-index">06 / Drop a note</span><h2 id="contact-title">Contact</h2>
         <!-- EDIT: the full CV has phone numbers in it, so it is not linked here. Add a link to a copy without them if you want one. -->
         <div class="glass">
-        <p>Email is easiest: niladislaus@gmail.com. I'm on LinkedIn and GitHub too.</p>
+        <p class="section-lede">Have something interesting in mind? Feel free to write to me.</p>
+        <p class="contact-address"><a href="mailto:niladislaus@gmail.com">niladislaus@gmail.com</a></p>
         <p class="big-links">
-          <a href="mailto:niladislaus@gmail.com">Email</a>
           <a href="https://www.linkedin.com/in/niladislaus">LinkedIn</a>
           <a href="https://github.com/ibran-el">GitHub</a>
         </p>
@@ -301,7 +360,7 @@
 
   <footer class="foot">
     <div class="wrap">
-      <p>&copy; 2026 Nicholaus Ladislaus</p>
+      <p>&copy; 2026 Nicholaus Ladislaus <span class="foot-separator">·</span> <a href="#top">Back to top ↑</a></p>
     </div>
   </footer>
 </body>

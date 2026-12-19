@@ -28,6 +28,11 @@
     repaints.forEach((fn) => fn());
   });
 
+  window.addEventListener('nic:theme', () => {
+    P = readPalette();
+    repaints.forEach((fn) => fn());
+  });
+
   const TAU = Math.PI * 2;
   const FONT_D = '"Syne","Helvetica Neue",Arial,sans-serif';
   const FONT_T = '"Newsreader",Georgia,serif';
@@ -860,7 +865,7 @@
       if (!total) return false;
 
       size = Math.max(1.5, S / 72);
-      const cap = W < 640 ? 6500 : 17000;
+      const cap = W < 640 ? 9000 : 17000;
       N = Math.min(total, cap, Math.round((total * step * step * 0.72) / (size * size)));
 
       // Pick N random target pixels
@@ -907,7 +912,7 @@
 
     function step(dt) {
       elapsed += dt;
-      const R = W < 640 ? 70 : 110;
+      const R = Math.min(110, Math.max(48, W * 0.19));
       const R2 = R * R;
       const act = ptr.active;
       const damp = Math.exp(-6 * dt);
@@ -994,7 +999,7 @@
 
     function loop(now) {
       raf = 0;
-      if (!visible) return;
+      if (!visible || mqReduce.matches || document.hidden) return;
       const dt = last ? clamp((now - last) / 1000, 0, 0.033) : 0.016;
       last = now;
       step(dt);
@@ -1005,7 +1010,7 @@
     }
 
     function wake() {
-      if (mqReduce.matches || raf || !visible || !N) return;
+      if (mqReduce.matches || document.hidden || raf || !visible || !N) return;
       last = 0;
       idle = 0;
       raf = requestAnimationFrame(loop);
@@ -1026,6 +1031,21 @@
     canvas.addEventListener('pointerdown', setPtr);
     canvas.addEventListener('pointerleave', clearPtr);
     canvas.addEventListener('pointercancel', clearPtr);
+    canvas.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') clearPtr(); });
+    const replay = document.querySelector('.name-replay');
+    if (replay) replay.addEventListener('click', () => {
+      if (mqReduce.matches) return;
+      ptr.active = false;
+      if (build(false)) { draw(); wake(); }
+    });
+    mqReduce.addEventListener('change', () => {
+      cancelAnimationFrame(raf); raf = 0; ptr.active = false;
+      if (!mqReduce.matches) requestAnimationFrame(() => { if (build(true)) { draw(); wake(); } });
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { cancelAnimationFrame(raf); raf = 0; ptr.active = false; }
+      else wake();
+    });
 
     new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
@@ -1056,7 +1076,8 @@
     ]).catch(() => {});
 
     fontReady.then(() => {
-      if (!build(mqReduce.matches)) {
+      if (mqReduce.matches) return;
+      if (!build(false)) {
         root.classList.add('canvas-failed');
         return;
       }
@@ -1228,7 +1249,7 @@
     const LO = 6; // page pixels per ribbon pixel
     const BUSY_MS = 33; // about 30 frames a second while something is moving
     const IDLE_MS = 66; // everything drifts slowly, so 15 is plenty at rest
-    const REACH = 170; // how far the pointer reaches
+    const REACH = 235; // how far the pointer reaches
     const MARGIN = 90; // bubbles live a little beyond the edges so they never pop in
     const MAX_BUBBLES = 30;
     const RIBBONS = [
@@ -1239,7 +1260,7 @@
     const LAYERS = [1, 0.72, 0.46, 0.24]; // each ribbon is four nested bands, so its edges fade out
 
     // Text that is not on a glass sheet (the name and the headings). Bubbles fade out as they reach it.
-    const clearEls = Array.from(document.querySelectorAll('.hero-title, #hero-canvas, main h1, main h2, .sub, .big-links, .blog-intro, .blog-tags, .blog-feed'));
+    const clearEls = Array.from(document.querySelectorAll('.hero-title, #hero-canvas, main h1, main h2, .welcome-story p, .section-lede, .plate-label, .ledger, .room-scene, .sub, .big-links, .blog-intro, .blog-tags, .blog-feed'));
     let clearRects = [];
 
     const ptr = { x: -999, y: -999, tx: -999, ty: -999, s: 0, ts: 0, moved: -1e9 };
@@ -1330,8 +1351,8 @@
       rctx.fillStyle = P.paper;
       rctx.fillRect(0, 0, w, h);
       rctx.globalCompositeOperation = P.blend === 'screen' ? 'screen' : 'multiply';
-      const dark = mqDark.matches;
-      const layerAlpha = dark ? 0.04 : 0.045; // keeps the brightest fold close to the paper colour
+      const dark = root.dataset.theme ? root.dataset.theme === 'night' : mqDark.matches;
+      const layerAlpha = dark ? 0.069 : 0.032; // keeps the brightest fold close to the paper colour
       const steps = Math.max(18, Math.round(w / 48));
       const reach2 = 2 * REACH * REACH;
       RIBBONS.forEach((rb, i) => {
@@ -1350,7 +1371,7 @@
           const hw = h * rb.wid * 0.5 * (0.22 + 0.78 * Math.abs(Math.sin(u * rb.kw * Math.PI + t * rb.wsp + rb.ph)));
           if (ptr.s > 0.01) {
             const dx = x - ptr.x;
-            c += (ptr.y - c) * 0.5 * ptr.s * Math.exp(-(dx * dx) / reach2);
+            c += (ptr.y - c) * 0.68 * ptr.s * Math.exp(-(dx * dx) / reach2);
           }
           top.push(x, c - hw);
           bot.push(x, c + hw);
@@ -1384,8 +1405,8 @@
     };
 
     function drawBubble(b, x, y, fade) {
-      const dark = mqDark.matches;
-      const a = (dark ? 0.4 : 0.34) * b.z * fade;
+      const dark = root.dataset.theme ? root.dataset.theme === 'night' : mqDark.matches;
+      const a = (dark ? 0.52 : 0.36) * b.z * fade;
       const r = b.r;
       const lw = Math.max(1, r * 0.035);
       // The face is nearly clear: a faint cool tint that thickens towards the edge
@@ -1548,7 +1569,7 @@
     function onClick(e) {
       if (mqReduce.matches) return;
       const el = e.target;
-      if (!el || !el.closest || el.closest('a, button, input, textarea, select, summary, .plate-art')) return;
+      if (!el || !el.closest || el.closest('a, button, input, textarea, select, summary, .plate-art, #hero-canvas, .room-scene, p, h1, h2, h3, .signature-controls')) return;
       // A bubble behind a glass sheet is blurred away, so it cannot be popped
       const behindGlass = document.elementsFromPoint(e.clientX, e.clientY).some((n) => n.closest && n.closest(GLASS));
       if (behindGlass) return;
