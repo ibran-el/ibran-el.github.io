@@ -13,7 +13,28 @@
   const menu=document.querySelector('.menu-toggle');
   const wrapFor=id=>document.querySelector(`#${id}>.portal-wrap`);
   let current=null,pending=null,epoch=0,animations=[],roomFrame=null;
-  const animate=(el,frames,opts)=>{if(!el)return Promise.resolve();const a=el.animate(frames,{...opts,fill:'both'});animations.push(a);return a.finished.catch(()=>{});};
+  // Page-turn keyframes are perspective matrices. Letting the browser blend two of them by decomposition makes a page
+  // jump to the wrong shape for a frame or two (that was the flicker), so the matrices are blended entry by entry
+  // on many fine steps instead and each step is held, never interpolated.
+  const IDENT=new DOMMatrix(),isMat=v=>v==='none'||(typeof v==='string'&&v.startsWith('matrix3d('));
+  function steady(frames,duration){
+    if(!Array.isArray(frames))return frames;
+    const timed=frames.filter(f=>f.transform!==undefined);
+    if(!timed.some(f=>typeof f.transform==='string'&&f.transform.startsWith('matrix3d('))||!timed.every(f=>isMat(f.transform)))return frames;
+    const n=frames.length,at=(f,i)=>f.offset===undefined?i/(n-1):f.offset;
+    const pts=frames.map((f,i)=>({f,o:at(f,i)})).filter(({f})=>f.transform!==undefined)
+      .map(({f,o})=>({o,m:(f.transform==='none'?IDENT:new DOMMatrix(f.transform)).toFloat64Array()})).sort((a,b)=>a.o-b.o);
+    const N=Math.min(300,Math.max(120,Math.round((duration||1000)/6))),out=[];let k=0;
+    for(let j=0;j<=N;j++){
+      const t=j/N;while(k<pts.length-2&&t>pts[k+1].o)k++;
+      const a=pts[k],b=pts[k+1]||a,span=b.o-a.o,u=span>1e-9?Math.min(1,Math.max(0,(t-a.o)/span)):1;
+      out.push({offset:t,transform:`matrix3d(${a.m.map((v,i)=>v+(b.m[i]-v)*u).join(',')})`,easing:'steps(1, jump-end)'});
+    }
+    const rest=frames.map((f,i)=>{const {transform,...r}=f;return {r,o:at(f,i)};})
+      .filter(({r})=>Object.keys(r).some(key=>key!=='offset'&&key!=='easing')).map(({r,o})=>({...r,offset:o}));
+    return [...out,...rest].sort((x,y)=>x.offset-y.offset);
+  }
+  const animate=(el,frames,opts)=>{if(!el)return Promise.resolve();const a=el.animate(steady(frames,opts&&opts.duration),{...opts,fill:'both'});animations.push(a);return a.finished.catch(()=>{});};
   function stop(){epoch++;pending=null;for(const a of animations)a.cancel();animations=[];delete body.dataset.transition;}
   function highlight(id,on){props[id]?.classList.toggle('is-highlighted',on);}
   room.querySelectorAll('[data-object]').forEach(link=>{
